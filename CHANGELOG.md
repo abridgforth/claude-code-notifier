@@ -2,6 +2,12 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.2] - 2026-12-14
+
+### Fixed
+
+- Right after a VS Code window reloaded or the extension updated, its chats notified even while you were looking at them. The window registers again under a new id, and its old entry, still with the hub, got the event, didn't answer, and the hub showed the notification without checking. The hub now tries the newest matching window first, drops a window that doesn't answer and tries the next, and a window tells the hub when it shuts down.
+
 ## [1.2.1] - 2026-12-14
 
 ### Changed

@@ -79,6 +79,18 @@ vscode.window.tabGroups.activeTabGroup.activeTab = null;
 assert.strictEqual(t.notLookingBecause('X', cs), 'no tab is open');
 t.state.lastFinish.set('s1', Date.now());
 assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'idle_prompt', session_id: 's1' }, c, '', true), 'skip-idle');
+// matchingWindows: longest folder first, then the newest entry (a restarted window's old id lingers)
+const wins = new Map([
+  ['old', { port: 1, folders: ['/u/proj'], lastSeen: 100 }],
+  ['new', { port: 2, folders: ['/u/proj'], lastSeen: 200 }],
+  ['parent', { port: 3, folders: ['/u'], lastSeen: 300 }],
+  ['other', { port: 4, folders: ['/u/other'], lastSeen: 400 }],
+]);
+assert.deepStrictEqual(t.matchingWindows(wins, '/u/proj/sub').map((w) => w.id), ['new', 'old', 'parent']);
+assert.deepStrictEqual(t.matchingWindows(wins, 'C:\\U\\Proj').map((w) => w.id), []);
+assert.deepStrictEqual(t.matchingWindows(new Map([['w', { port: 1, folders: ['C:\\U\\Proj'], lastSeen: 1 }]]), 'c:\\u\\proj\\x').map((w) => w.id), ['w']);
+assert.deepStrictEqual(t.matchingWindows(wins, '/u/projector').map((w) => w.id), ['parent']);
+assert.deepStrictEqual(t.matchingWindows(wins, undefined), []);
 console.log('all passed');
 // linuxArgs: notify-send's arguments; the body is escaped for markup
 t.state.ctx.extensionPath = path.join(__dirname, '..');

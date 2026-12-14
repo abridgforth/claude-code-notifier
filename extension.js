@@ -81,6 +81,8 @@ function vscodeWindowNumber(logPath) {
 
 function deactivate() {
   clearInterval(state.timer);
+  // Tell the hub this window is gone, so it doesn't send the next event here.
+  if (!state.hubServer && state.windowId) post(HUB_PORT, '/unregister', { id: state.windowId }).catch(() => {});
   for (const child of linuxChildren) child.kill();
   for (const s of [state.hubServer, state.ownServer]) {
     try { s && s.close(); } catch { /* closing anyway */ }
@@ -161,6 +163,8 @@ function post(port, url, body) {
 async function hubHandler(url, body) {
   if (url === '/register') {
     state.windows.set(body.id, { port: body.port, folders: body.folders || [], lastSeen: Date.now() });
+  } else if (url === '/unregister') {
+    state.windows.delete(body.id);
   } else if (url === '/event') {
     await route(body);
   } else if (url === '/deliver') {
@@ -176,29 +180,42 @@ function norm(p) {
   return String(p || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
 }
 
-// The hub sends each event to the window whose folder holds the chat's folder
-// (the longest match). No match, e.g. Claude Code in a terminal: the hub shows it.
-async function route(event) {
-  heartbeat();
-  const cwd = norm(event.cwd);
-  let best = null;
-  let bestLen = -1;
-  for (const [id, w] of state.windows) {
+// The windows whose folder holds the chat's folder, best first: the longest
+// match, then the one heard from last. A window that restarts its extension
+// (an update, Reload Window) registers again under a new id, and its old entry
+// stays until it goes stale, so the newest entry must come first.
+function matchingWindows(windows, cwdPath) {
+  const cwd = norm(cwdPath);
+  const found = [];
+  for (const [id, w] of windows) {
+    let len = -1;
     for (const f of w.folders) {
       const nf = norm(f);
-      if (nf && (cwd === nf || cwd.startsWith(nf + '/')) && nf.length > bestLen) {
-        best = { id, port: w.port };
-        bestLen = nf.length;
-      }
+      if (nf && (cwd === nf || cwd.startsWith(nf + '/')) && nf.length > len) len = nf.length;
+    }
+    if (len >= 0) found.push({ id, port: w.port, len, lastSeen: w.lastSeen || 0 });
+  }
+  return found.sort((a, b) => b.len - a.len || b.lastSeen - a.lastSeen);
+}
+
+// The hub sends each event to the best matching window. A window that doesn't
+// answer is dropped, and the next one is tried. No match, e.g. Claude Code in a
+// terminal, or no window answered: the hub shows it.
+async function route(event) {
+  heartbeat();
+  const found = matchingWindows(state.windows, event.cwd);
+  for (const w of found) {
+    if (w.id === state.windowId) return deliver(event, { inWindow: true });
+    try {
+      await post(w.port, '/deliver', event);
+      return;
+    } catch {
+      state.log.warn(`Window ${w.id.slice(0, 8)} didn't answer; dropping it`);
+      state.windows.delete(w.id);
     }
   }
-  if (!best || best.id === state.windowId) return deliver(event, { inWindow: !!best });
-  try {
-    await post(best.port, '/deliver', event);
-  } catch {
-    state.log.warn(`Window ${best.id.slice(0, 8)} didn't answer; showing it from the hub`);
-    await deliver(event, { inWindow: false });
-  }
+  if (found.length) state.log.warn('No window with the chat answered; showing it from the hub');
+  return deliver(event, { inWindow: false });
 }
 
 // ---------------------------------------------------------------- deciding
@@ -781,5 +798,5 @@ module.exports = {
   activate,
   deactivate,
   // For tests.
-  _test: { plain, summary, content, vscodeWindowNumber, macArgs, linuxArgs, kwinScript, notLookingBecause, notifyReason, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
+  _test: { matchingWindows, plain, summary, content, vscodeWindowNumber, macArgs, linuxArgs, kwinScript, notLookingBecause, notifyReason, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
 };
