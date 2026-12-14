@@ -2,6 +2,12 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.3] - 2026-12-14
+
+### Changed
+
+- The README shows a macOS notification, beside the Windows and Linux ones.
+
 ## [1.2.2] - 2026-12-14
 
 ### Fixed

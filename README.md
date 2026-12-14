@@ -4,6 +4,8 @@ Native Windows, macOS and Linux notifications for [Claude Code](https://code.cla
 
 ![A Windows notification from VS Code: the chat "VS Code chat notification click-through", with the status "Claude finished" and the body "Ready for your next message"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot.png)
 
+![The same kind of notification on macOS: the chat "Claude Code Notifier for macOS", with the status "Claude finished" and the body "Ready for your next message"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot-macos.png)
+
 ![The same kind of notification on Linux (KDE Plasma): the chat "Testing on Steam Deck Linux", with the status "Claude has a question" and the question "Should I commit these changes on main as abridgforth?"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot-linux.png)
 
 It shows three kinds:

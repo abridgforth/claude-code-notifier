@@ -2,7 +2,7 @@
   "name": "notifier-for-claude-code",
   "displayName": "Notifier for Claude Code",
   "description": "Native Windows, macOS and Linux notifications, with your system's own sounds, when a Claude Code chat finishes or needs you. Quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "publisher": "abridgforth",
   "license": "MIT",
   "repository": {
