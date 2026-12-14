@@ -4,16 +4,16 @@ Standing instructions for Claude sessions in this repo.
 
 ## What this is
 
-Notifier for Claude Code: a VS Code extension that shows a system notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's window and tab forward. Windows since 1.0; macOS on the `macos-support` branch; Linux planned. Built for the owner's own machines first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached, and the owner uploads the same `.vsix` to the VS Code Marketplace as publisher `abridgforth`, extension ID `abridgforth.notifier-for-claude-code`. The README goes onto the Marketplace page as it is, so its images and links must be full URLs. Changing the repo's visibility and publishing anywhere else are the owner's call.
+Notifier for Claude Code: a VS Code extension that shows a system notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's window and tab forward. Windows since 1.0; macOS on `main`, unreleased until 1.1.0; Linux planned. Built for the owner's own machines first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached, and the owner uploads the same `.vsix` to the VS Code Marketplace as publisher `abridgforth`, extension ID `abridgforth.notifier-for-claude-code`. The README goes onto the Marketplace page as it is, so its images and links must be full URLs. Changing the repo's visibility and publishing anywhere else are the owner's call.
 
 The owner works on a Windows PC and a Mac (macOS 27, Apple Silicon, Xcode). A Steam Deck (KDE Plasma) is the Linux test machine.
 
-## In progress (`macos-support` branch)
+## In progress
 
-- **macOS:** works. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Tested on the Mac with a real chat: it stays quiet while the chat is in front, also in one half of a split view with focus in the other, and notifies when VS Code isn't focused; clicking its notification from another VS Code window switches to the chat's window and tab.
+- **macOS:** works, and is merged into `main`. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Tested on the Mac with a real chat: it stays quiet while the chat is in front, also in one half of a split view with focus in the other, and notifies when VS Code isn't focused; clicking its notification from another VS Code window switches to the chat's window and tab.
 - **Docs:** the README and the changelog's Unreleased entry cover macOS. The GitHub repo's description already says "Windows and macOS", ahead of the release.
 - **Linux:** not started. Plan: `notify-send --action … --wait`, falling back to `gdbus` and the desktop's notification service, then opening the same `vscode://` link on a click. Waiting on the Steam Deck's details: session type, whether VS Code is the Flatpak, and which of `curl`, `notify-send` and `gdbus` exist inside it.
-- **Release:** macOS is tested, so 1.1.0 can go out now, or once Linux is done too: the owner's call. Merge `macos-support` into `main` first.
+- **Release:** macOS is tested, so 1.1.0 can go out now, or once Linux is done too: the owner's call. To release: date the changelog's Unreleased entry, build the `.vsix` on the Mac with `--require-macos`, and attach it to a GitHub release.
 
 ## Layout
 
