@@ -47,6 +47,7 @@ func parseOptions(_ args: [String]) -> Options? {
 
 final class Helper: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     let options: Options?
+    var answered = false // main queue only
 
     init(options: Options?) {
         self.options = options
@@ -79,8 +80,17 @@ final class Helper: NSObject, NSApplicationDelegate, UNUserNotificationCenterDel
             quit(after: 10)
             return
         }
+        // The first time, macOS asks you with a banner that's easy to miss, and
+        // the answer only comes when you choose. Don't wait for it forever: each
+        // notification starts its own helper.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
+            guard !self.answered else { return }
+            self.log("No answer to the permission request. Allow Notifier for Claude Code in System Settings > Notifications.")
+            NSApp.terminate(nil)
+        }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, error in
+            DispatchQueue.main.async { self.answered = true }
             if let error = error {
                 self.log("Permission request failed: \(error.localizedDescription)")
             }
