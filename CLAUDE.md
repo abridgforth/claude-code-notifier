@@ -4,16 +4,16 @@ Standing instructions for Claude sessions in this repo.
 
 ## What this is
 
-Notifier for Claude Code: a VS Code extension that shows a system notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's window and tab forward. Windows since 1.0; macOS since 1.1; Linux in 1.2 (not released yet). Built for the owner's own machines first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached, and the owner uploads the same `.vsix` to the VS Code Marketplace as publisher `abridgforth`, extension ID `abridgforth.notifier-for-claude-code`. The README goes onto the Marketplace page as it is, so its images and links must be full URLs. Changing the repo's visibility and publishing anywhere else are the owner's call.
+Notifier for Claude Code: a VS Code extension that shows a system notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's window and tab forward. Windows since 1.0; macOS since 1.1; Linux since 1.2. Built for the owner's own machines first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached, and the owner uploads the same `.vsix` to the VS Code Marketplace as publisher `abridgforth`, extension ID `abridgforth.notifier-for-claude-code`. The README goes onto the Marketplace page as it is, so its images and links must be full URLs. Changing the repo's visibility and publishing anywhere else are the owner's call.
 
 The owner works on a Windows PC and a Mac (macOS 27, Apple Silicon, Xcode). A Steam Deck (KDE Plasma) is the Linux test machine.
 
 ## In progress
 
 - **macOS:** released in 1.1.0. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Tested on the Mac with a real chat: it stays quiet while the chat is in front, also in one half of a split view with focus in the other, and notifies when VS Code isn't focused; clicking its notification from another VS Code window switches to the chat's window and tab.
-- **Docs:** the README, the changelog and the extension's summary cover Linux, for 1.2.0. The GitHub repo's description still says Windows and macOS: the owner changes it.
+- **Docs:** the README, the changelog and the extension's summary cover Linux, for 1.2.0. The summary and the README's opening say it uses the system's own notifications and sounds on all three.
 - **Linux:** done for 1.2.0, built and tested on the Steam Deck (KDE Plasma 6, Wayland, VS Code from the tarball at `~/VSCode-linux-x64`, not a Flatpak). Tested by hand: `notify-send --wait` shows it and reports the click, the logo needs a full path, `canberra-gtk-play` plays the sound (Plasma ignores notify-send's sound hint), `bin/code --open-url` opens the chat's link (`xdg-open` fails: the tarball registers no `vscode://` handler), and a KWin script brings VS Code forward (the activation token doesn't reach the running VS Code). Tested through the extension with real chats: it notifies when VS Code is behind other windows or minimized, stays quiet while the chat is in front, and a click un-minimizes VS Code and shows the chat. With a second VS Code window in front, a click brings forward the window that has the chat. Untested: other desktops than KDE Plasma, X11 sessions and a Flatpak VS Code.
-- **Release:** 1.1.0 (Windows and macOS) is out. `package.json` says 1.2.0 (Linux), not released yet; build its `.vsix` on the Mac with `--require-macos`.
+- **Release:** 1.2.1 (Windows, macOS and Linux) is the latest. Build each release's `.vsix` on the Mac with `--require-macos`.
 
 ## Layout
 

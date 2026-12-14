@@ -1,6 +1,6 @@
 # Notifier for Claude Code
 
-Windows, macOS and Linux notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code.
+Native Windows, macOS and Linux notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code. Each one goes to your operating system's own notification center, with your system's own sound, so it looks and sounds like every other notification on your machine. That keeps the extension small and simple: plain JavaScript, with no dependencies.
 
 ![A Windows notification from VS Code: the chat "VS Code chat notification click-through", with the status "Claude finished" and the body "Ready for your next message"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot.png)
 

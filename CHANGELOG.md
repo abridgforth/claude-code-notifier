@@ -2,6 +2,12 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-14
+
+### Changed
+
+- The extension's summary and README say up front that it uses your system's own notifications and sounds on Windows, macOS and Linux.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added

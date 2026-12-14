@@ -1,8 +1,8 @@
 {
   "name": "notifier-for-claude-code",
   "displayName": "Notifier for Claude Code",
-  "description": "Windows, macOS and Linux notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "1.2.0",
+  "description": "Native Windows, macOS and Linux notifications, with your system's own sounds, when a Claude Code chat finishes or needs you. Quiet while you're looking at that chat. Not affiliated with Anthropic.",
+  "version": "1.2.1",
   "publisher": "abridgforth",
   "license": "MIT",
   "repository": {
@@ -25,6 +25,7 @@
     "claude code",
     "notifications",
     "toast",
+    "windows",
     "macos",
     "linux"
   ],
