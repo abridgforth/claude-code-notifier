@@ -6,6 +6,7 @@ All notable changes are listed here, following [Keep a Changelog 1.1.0](https://
 
 ### Changed
 
+- The chat's name is the subject: under it, the notification says "finished", "has a question", "needs you" or, for Claude Code's idle reminder, "is waiting for you", instead of "Claude finished", "Claude has a question" or "Claude needs you".
 - The README shows a macOS notification, beside the Windows and Linux ones.
 
 ## [1.2.2] - 2026-12-14

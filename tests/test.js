@@ -10,7 +10,7 @@ const c = { finished: true, needsYou: true, idle: true, skipWhenLooking: true, t
 assert.strictEqual(t.plain('## Head\n| a | b |\n|---|---|\n| 1 | 2 |\n- **bold** and `code` [link](http://x)'), 'Head a · b 1 · 2 bold and code link');
 // content: question
 let n = t.content({ hook_event_name: 'Stop', session_id: 'abc', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nShould I merge?' }, c, 'My chat');
-assert.deepStrictEqual(n, { title: 'My chat', status: 'Claude has a question', lines: ['Should I merge?'], link: 'vscode://anthropic.claude-code/open?session=abc' });
+assert.deepStrictEqual(n, { title: 'My chat', status: 'has a question', lines: ['Should I merge?'], link: 'vscode://anthropic.claude-code/open?session=abc' });
 // content: the window number sends the click to the window that has the chat
 n = t.content({ hook_event_name: 'Stop', session_id: 'abc', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.' }, c, 'T', '6');
 assert.strictEqual(n.link, 'vscode://anthropic.claude-code/open?session=abc&windowId=6');
@@ -23,19 +23,21 @@ assert.strictEqual(t.vscodeWindowNumber('/home/u/.config/Code/logs/x/window3/ext
 assert.strictEqual(t.vscodeWindowNumber(undefined), '');
 assert.strictEqual(t.vscodeWindowNumber('C:\\logs\\windows\\exthost'), '');
 n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nAll merged.' }, c, '');
-assert.deepStrictEqual(n, { title: 'proj', status: 'Claude finished', lines: ['Ready for your next message'], link: '' });
+assert.deepStrictEqual(n, { title: 'proj', status: 'finished', lines: ['Ready for your next message'], link: '' });
 n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nAll merged.' }, Object.assign({}, c, { body: 'full' }), 'T');
 assert.deepStrictEqual(n.lines, ['Done.', 'All merged.']);
 n = t.content({ hook_event_name: 'Notification', message: 'Claude needs your permission to use Bash' }, Object.assign({}, c, { body: 'none' }), 'T');
-assert.deepStrictEqual([n.status, n.lines], ['Claude needs you', []]);
+assert.deepStrictEqual([n.status, n.lines], ['needs you', []]);
+n = t.content({ hook_event_name: 'Notification', notification_type: 'idle_prompt', message: 'Claude is waiting for your input' }, c, 'T');
+assert.strictEqual(n.status, 'is waiting for you');
 // xml: no link => background, no file:// to folder
 let x = t.toastXml({ title: 'A & B', status: 'S', lines: ['q <1>'], link: '' }, c);
 assert(x.startsWith('<toast activationType="protocol" launch="vscode://abridgforth.notifier-for-claude-code/">') && x.includes('A &amp; B') && x.includes('q &lt;1&gt;') && x.includes('appLogoOverride') && !x.includes('vscode://file'));
 x = t.toastXml({ title: 'A', status: 'S', lines: [], link: 'vscode://anthropic.claude-code/open?session=a' }, Object.assign({}, c, { buttons: true, sound: false }));
 assert(x.includes('activationType="protocol" launch=') && x.includes('Open chat') && x.includes('<audio silent="true"/>') && !x.includes('<group>'));
 // macArgs: the helper app's arguments
-let a = t.macArgs({ title: 'My chat', status: 'Claude finished', lines: ['Line one', 'Line two'], link: 'vscode://anthropic.claude-code/open?session=abc&windowId=2' }, c, '/x/H.app', '/l/h.log');
-assert.deepStrictEqual(a, ['-n', '-g', '-a', '/x/H.app', '--args', '--title', 'My chat', '--subtitle', 'Claude finished', '--body', 'Line one\nLine two', '--link', 'vscode://anthropic.claude-code/open?session=abc&windowId=2', '--log', '/l/h.log']);
+let a = t.macArgs({ title: 'My chat', status: 'finished', lines: ['Line one', 'Line two'], link: 'vscode://anthropic.claude-code/open?session=abc&windowId=2' }, c, '/x/H.app', '/l/h.log');
+assert.deepStrictEqual(a, ['-n', '-g', '-a', '/x/H.app', '--args', '--title', 'My chat', '--subtitle', 'finished', '--body', 'Line one\nLine two', '--link', 'vscode://anthropic.claude-code/open?session=abc&windowId=2', '--log', '/l/h.log']);
 a = t.macArgs({ title: 'T', status: 'S', lines: [], link: '' }, Object.assign({}, c, { sound: false }), '/x/H.app', '/l/h.log');
 assert(a.includes('--silent') && a[a.indexOf('--link') + 1] === 'vscode://abridgforth.notifier-for-claude-code/' && a[a.indexOf('--body') + 1] === '');
 // decide
@@ -94,8 +96,8 @@ assert.deepStrictEqual(t.matchingWindows(wins, undefined), []);
 console.log('all passed');
 // linuxArgs: notify-send's arguments; the body is escaped for markup
 t.state.ctx.extensionPath = path.join(__dirname, '..');
-a = t.linuxArgs({ title: 'My chat', status: 'Claude finished', lines: ['a < b & c'], link: 'x' }, c, '/i.png');
-assert.deepStrictEqual(a.slice(1), ['--wait', '--action=default=Open chat', '--icon=/i.png', '--', 'My chat', 'Claude finished\na &lt; b &amp; c']);
+a = t.linuxArgs({ title: 'My chat', status: 'finished', lines: ['a < b & c'], link: 'x' }, c, '/i.png');
+assert.deepStrictEqual(a.slice(1), ['--wait', '--action=default=Open chat', '--icon=/i.png', '--', 'My chat', 'finished\na &lt; b &amp; c']);
 a = t.linuxArgs({ title: 'T', status: 'S', lines: [], link: '' }, Object.assign({}, c, { buttons: true }), '');
 assert(a.includes('--action=open=Open chat') && !a.some((x) => x.startsWith('--icon')) && a[a.length - 1] === 'S');
 // kwinScript: the folder name is quoted for JavaScript

@@ -359,19 +359,20 @@ function content(e, c, chatTitle, vscodeWindow = '') {
   const title = c.title === 'folder' ? folder : (chatTitle || folder);
   let status;
   let lines;
+  // The status reads on from the title, the chat's name: "My chat" / "finished".
   if (e.hook_event_name === 'Notification') {
-    status = 'Claude needs you';
+    status = isIdleReminder(e) ? 'is waiting for you' : 'needs you';
     lines = [e.message || 'Claude Code needs your attention'];
   } else if (e.hook_event_name === 'Stop') {
-    status = 'Claude finished';
+    status = 'finished';
     const [lead, second] = summary(e.last_assistant_message);
     const question = second.endsWith('?') ? second : (!second && lead.endsWith('?') ? lead : '');
-    if (question) status = 'Claude has a question';
+    if (question) status = 'has a question';
     lines = c.body === 'full'
       ? [lead || 'Waiting for you'].concat(second ? [second] : [])
       : [question || 'Ready for your next message'];
   } else {
-    status = 'Claude Code';
+    status = 'has an update';
     lines = [e.message || ''];
   }
   if (c.body === 'none') lines = [];

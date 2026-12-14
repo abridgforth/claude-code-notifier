@@ -8,11 +8,11 @@ Native Windows, macOS and Linux notifications for [Claude Code](https://code.cla
 
 ![The same kind of notification on Linux (KDE Plasma): the chat "Testing on Steam Deck Linux", with the status "Claude has a question" and the question "Should I commit these changes on main as abridgforth?"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot-linux.png)
 
-It shows three kinds:
+The chat's name is the title, and the line under it says what happened, so it reads "My chat finished". It shows three kinds:
 
-- **Claude finished**: a chat finished its reply. If the reply ends with a question, the status says "Claude has a question" and the question is the body.
-- **Claude needs you**: a chat is waiting on a permission prompt or a question mid-task.
-- **Waiting for your input**: Claude Code's reminder after a chat has sat idle. Skipped if the same chat already sent "finished" in the last 3 minutes.
+- **finished**: the chat finished its reply. If the reply ends with a question, it says **has a question**, and the question is the body.
+- **needs you**: the chat is waiting on a permission prompt or a question mid-task.
+- **is waiting for you**: Claude Code's reminder after a chat has sat idle. Skipped if the same chat already sent "finished" in the last 3 minutes.
 
 Clicking a notification switches to the VS Code window that has the chat and brings its tab forward. While that chat's tab is showing in a focused VS Code window, also in one half of a split view, it stays quiet.
 
