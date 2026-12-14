@@ -80,3 +80,13 @@ assert.strictEqual(t.notLookingBecause('X', cs), 'no tab is open');
 t.state.lastFinish.set('s1', Date.now());
 assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'idle_prompt', session_id: 's1' }, c, '', true), 'skip-idle');
 console.log('all passed');
+// linuxArgs: notify-send's arguments; the body is escaped for markup
+t.state.ctx.extensionPath = path.join(__dirname, '..');
+a = t.linuxArgs({ title: 'My chat', status: 'Claude finished', lines: ['a < b & c'], link: 'x' }, c, '/i.png');
+assert.deepStrictEqual(a.slice(1), ['--wait', '--action=default=Open chat', '--icon=/i.png', '--', 'My chat', 'Claude finished\na &lt; b &amp; c']);
+a = t.linuxArgs({ title: 'T', status: 'S', lines: [], link: '' }, Object.assign({}, c, { buttons: true }), '');
+assert(a.includes('--action=open=Open chat') && !a.some((x) => x.startsWith('--icon')) && a[a.length - 1] === 'S');
+// kwinScript: the folder name is quoted for JavaScript
+const ks = t.kwinScript('my "proj"');
+assert(ks.startsWith('const name = "my \\"proj\\"";') && ks.includes('activeWindow'));
+console.log('linux ok');

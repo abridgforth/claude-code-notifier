@@ -27,6 +27,7 @@ FILES = [
     "images/icon.png",
     "images/icon-256.png",
     "images/screenshot.png",
+    "images/screenshot-linux.png",
 ]
 
 

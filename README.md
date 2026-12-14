@@ -1,8 +1,10 @@
 # Notifier for Claude Code
 
-Windows and macOS notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code.
+Windows, macOS and Linux notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code.
 
 ![A Windows notification from VS Code: the chat "VS Code chat notification click-through", with the status "Claude finished" and the body "Ready for your next message"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot.png)
+
+![The same kind of notification on Linux (KDE Plasma): the chat "Testing on Steam Deck Linux", with the status "Claude has a question" and the question "Should I commit these changes on main as abridgforth?"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot-linux.png)
 
 It shows three kinds:
 
@@ -42,6 +44,7 @@ Each hook is one `curl` call that sends the event to this extension on `127.0.0.
 
 - **Windows:** through Windows' own notification API, as VS Code.
 - **macOS:** through a small helper app inside the extension, because macOS only lets an app post notifications that do something when clicked. Its notifications come from **Notifier for Claude Code**, with its own logo. A click opens the chat's link, which brings VS Code forward.
+- **Linux:** through `notify-send`, with the extension's logo, and the sound theme's message sound through `canberra-gtk-play`. A click opens the chat's link with VS Code's own command line tool. On KDE Plasma, a short KWin script then brings the VS Code window forward, because on Wayland a window can't bring itself forward.
 - **Other systems:** VS Code's own pop-up, inside VS Code.
 
 On macOS, a Focus (such as Do Not Disturb) holds the banners back: the notifications go quietly to Notification Center. To get banners during a Focus, add Notifier for Claude Code to the Focus's allowed apps in System Settings → Focus.
@@ -57,17 +60,18 @@ A chat in the side bar or bottom panel can't be detected as "looked at", so thos
 | Notify On Idle Reminder | on | Notify on the "waiting for your input" reminder |
 | Skip When Looking | on | Stay quiet while that chat's tab is active in a focused window |
 | Skip When Showing | off | Also stay quiet while that chat's tab is active in a window that isn't focused. Useful when VS Code is on a screen of its own; with it on, you also aren't notified about that chat while VS Code is behind other windows |
-| When VS Code Focused | windows | `windows` always shows a system notification, on macOS too; `inWindow` shows VS Code's own pop-up when VS Code is in front |
+| When VS Code Focused | windows | `windows` always shows a system notification, on macOS and Linux too; `inWindow` shows VS Code's own pop-up when VS Code is in front |
 | Title | chat | The chat's name, or the project folder's |
 | Body | middle | `middle`: the closing question or "Ready for your next message"; `full`: first paragraph and closing question; `none` |
-| Logo | on | The extension's logo beside the title (Windows; macOS always shows it) |
-| Buttons | off | "Open chat" and "Dismiss" buttons (Windows) |
+| Logo | on | The extension's logo beside the title (Windows and Linux; macOS always shows it) |
+| Buttons | off | "Open chat" and "Dismiss" buttons (Windows); an "Open chat" button (Linux) |
 | Sound | on | The notification sound |
 
 ## Requirements
 
-- Windows 10 or 11, or macOS 12 or later. Other systems get VS Code's own pop-ups.
-- `curl`, which Windows 10 and 11 and macOS include. On Windows, Claude Code runs hooks through Git Bash or another shell with `curl`.
+- Windows 10 or 11, macOS 12 or later, or Linux. Other systems get VS Code's own pop-ups.
+- On Linux: `notify-send` 0.7.10 or later (package `libnotify-bin` on Debian and Ubuntu, `libnotify` elsewhere), else VS Code's own pop-ups. For the sound, `canberra-gtk-play` (`gnome-session-canberra` on Debian and Ubuntu, `libcanberra` elsewhere). To bring VS Code forward on KDE Plasma, `gdbus`. Tested on KDE Plasma 6 with Wayland; on other desktops a click opens the chat, but VS Code may stay behind other windows. A Flatpak VS Code is untested.
+- `curl`, which Windows 10 and 11 and macOS include, and most Linux systems. On Windows, Claude Code runs hooks through Git Bash or another shell with `curl`.
 
 ## Building
 

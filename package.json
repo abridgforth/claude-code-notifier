@@ -1,8 +1,8 @@
 {
   "name": "notifier-for-claude-code",
   "displayName": "Notifier for Claude Code",
-  "description": "Windows and macOS notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "1.1.0",
+  "description": "Windows, macOS and Linux notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
+  "version": "1.2.0",
   "publisher": "abridgforth",
   "license": "MIT",
   "repository": {
@@ -25,7 +25,8 @@
     "claude code",
     "notifications",
     "toast",
-    "macos"
+    "macos",
+    "linux"
   ],
   "extensionKind": [
     "ui"
@@ -98,7 +99,7 @@
             "inWindow"
           ],
           "enumDescriptions": [
-            "Always show a system notification (Windows or macOS).",
+            "Always show a system notification (Windows, macOS or Linux).",
             "If VS Code is the window in front, show VS Code's own pop-up instead; system notifications only when you're in another app."
           ],
           "default": "windows",

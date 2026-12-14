@@ -1,4 +1,4 @@
-// Notifier for Claude Code: Windows notifications when a Claude Code chat finishes
+// Notifier for Claude Code: system notifications when a Claude Code chat finishes
 // or needs you, quiet while you're looking at that chat.
 //
 // How events arrive: Claude Code runs a Notification hook and a Stop hook (added by
@@ -81,6 +81,7 @@ function vscodeWindowNumber(logPath) {
 
 function deactivate() {
   clearInterval(state.timer);
+  for (const child of linuxChildren) child.kill();
   for (const s of [state.hubServer, state.ownServer]) {
     try { s && s.close(); } catch { /* closing anyway */ }
   }
@@ -337,7 +338,7 @@ function sessionTitle(transcriptPath) {
 }
 
 function content(e, c, chatTitle, vscodeWindow = '') {
-  const folder = path.basename(String(e.cwd || '').replace(/[\\/]+$/, '')) || 'Claude Code';
+  const folder = String(e.cwd || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() || 'Claude Code';
   const title = c.title === 'folder' ? folder : (chatTitle || folder);
   let status;
   let lines;
@@ -432,10 +433,11 @@ const TOAST_PS =
   '(New-Object Windows.UI.Notifications.ToastNotification $d))';
 
 // The system notification: a Windows toast, a macOS notification through the
-// helper app, or (elsewhere, for now) VS Code's own pop-up.
+// helper app, a Linux one through notify-send, or (elsewhere) VS Code's own pop-up.
 function showToast(n, c) {
   if (process.platform === 'win32') return showWindowsToast(n, c);
   if (process.platform === 'darwin') return showMacNotification(n, c);
+  if (process.platform === 'linux') return showLinuxNotification(n, c);
   return showInWindow(n);
 }
 
@@ -501,6 +503,128 @@ function showMacNotification(n, c) {
       if (text) state.log.warn(`macOS helper: ${text}`);
     } catch { /* nothing logged */ }
   }, 4000));
+}
+
+// ---------------------------------------------------------------- Linux
+
+// notify-send --wait keeps running until the notification is clicked or closed,
+// and prints the clicked action. A click passes the link to VS Code's own CLI
+// (bin/code --open-url): xdg-open fails where no vscode:// handler is registered,
+// as with the tarball install. On Wayland the running VS Code can't take focus by
+// itself, so on KDE Plasma a short KWin script activates its window.
+const LINUX_WAIT_MS = 12 * 3600 * 1000; // a notification nobody closes
+const linuxChildren = new Set();
+let linuxNoNotifySend = false;
+
+function linuxArgs(n, c, icon) {
+  // Most notification servers read the body as simple markup.
+  const body = [n.status].concat(n.lines.map((l) => oneLine(l, 130))).join('\n')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const args = ['--app-name=' + (vscode.env.appName || 'Visual Studio Code'), '--wait', '--action=default=Open chat'];
+  if (c.buttons) args.push('--action=open=Open chat');
+  if (icon) args.push('--icon=' + icon);
+  args.push('--', oneLine(n.title, 70), body);
+  return args;
+}
+
+function showLinuxNotification(n, c) {
+  if (linuxNoNotifySend) return showInWindow(n);
+  const icon = c.logo ? path.join(state.ctx.extensionPath, 'images', 'icon-256.png') : '';
+  const child = spawn('notify-send', linuxArgs(n, c, icon && fs.existsSync(icon) ? icon : ''),
+    { stdio: ['ignore', 'pipe', 'pipe'] });
+  linuxChildren.add(child);
+  const timer = setTimeout(() => child.kill(), LINUX_WAIT_MS);
+  let out = '';
+  let err = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { err += d; });
+  child.on('error', (e) => {
+    // No notify-send (libnotify-bin, libnotify): VS Code's own pop-ups from now on.
+    linuxNoNotifySend = true;
+    state.log.warn(`notify-send failed to start (${e.message}); showing VS Code's own pop-ups`);
+    showInWindow(n);
+  });
+  child.on('close', (code) => {
+    clearTimeout(timer);
+    linuxChildren.delete(child);
+    if (code && /unknown option|--wait|--action/i.test(err)) {
+      // notify-send before 0.7.10 has no --wait or --action, so no click.
+      linuxNoNotifySend = true;
+      state.log.warn(`notify-send is too old for clicks (${err.trim().slice(0, 200)}); showing VS Code's own pop-ups`);
+      return showInWindow(n);
+    }
+    if (code) state.log.error(`notify-send failed (${code}): ${err.trim().slice(0, 300)}`);
+    if (/^(default|open)$/m.test(out)) openOnLinux(n.link || selfUri());
+  });
+  if (c.sound) playLinuxSound();
+}
+
+// notify-send can't ask for a sound that every server plays (Plasma ignores the
+// sound-name hint), so the sound theme's message sound is played alongside.
+function playLinuxSound() {
+  const child = spawn('canberra-gtk-play', ['-i', 'message-new-instant', '-d', 'Notifier for Claude Code'], { stdio: 'ignore' });
+  child.on('error', () => { /* no libcanberra: silent */ });
+}
+
+// VS Code's command line tool, beside its resources folder:
+// <install>/resources/app -> <install>/bin/code (or code-insiders).
+function vscodeCli() {
+  const bin = path.join(vscode.env.appRoot || '', '..', '..', 'bin');
+  try {
+    const names = fs.readdirSync(bin).filter((f) => /^code(-[\w-]+)?$/.test(f));
+    const name = names.find((f) => f !== 'code-tunnel') || '';
+    return name ? path.join(bin, name) : '';
+  } catch { return ''; }
+}
+
+function openOnLinux(link) {
+  const cli = vscodeCli();
+  const [cmd, args] = cli ? [cli, ['--open-url', link]] : ['xdg-open', [link]];
+  state.log.info(`Opening ${link} with ${path.basename(cmd)}`);
+  run(cmd, args, null, () => activateOnKde());
+}
+
+// A KWin script that brings this VS Code window forward: the one whose title has
+// this window's folder name, else the only VS Code window. Works with Plasma 5
+// (clientList, activeClient) and 6 (windowList, activeWindow).
+function kwinScript(folderName) {
+  return [
+    `const name = ${JSON.stringify(folderName || '')};`,
+    'const all = workspace.windowList ? workspace.windowList() : workspace.clientList();',
+    'const code = all.filter((w) => w.normalWindow && /^code/i.test(String(w.resourceClass)));',
+    'const w = (name && code.find((x) => String(x.caption).includes(" - " + name + " - "))) || (code.length === 1 ? code[0] : null);',
+    'if (w) { w.minimized = false; if (workspace.windowList) workspace.activeWindow = w; else workspace.activeClient = w; }',
+  ].join('\n');
+}
+
+function activateOnKde() {
+  if (!/KDE/i.test(process.env.XDG_CURRENT_DESKTOP || '')) return;
+  const dir = state.ctx.logUri.fsPath;
+  const file = path.join(dir, 'kwin-activate.js');
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(file, kwinScript(vscode.workspace.name));
+  } catch (e) { return state.log.warn(`KWin script not written: ${e.message}`); }
+  const name = `claude-code-notifier-${process.pid}`;
+  const dbus = (objectPath, method, ...args) => ['call', '--session', '--dest', 'org.kde.KWin',
+    '--object-path', objectPath, '--method', method, ...args];
+  const child = spawn('gdbus', dbus('/Scripting', 'org.kde.kwin.Scripting.loadScript', file, name), { stdio: ['ignore', 'pipe', 'ignore'] });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.on('error', () => { /* no gdbus */ });
+  child.on('close', () => {
+    const id = (/(-?\d+)/.exec(out) || [])[1];
+    const unload = () => spawn('gdbus', dbus('/Scripting', 'org.kde.kwin.Scripting.unloadScript', name), { stdio: 'ignore' }).on('error', () => {});
+    if (!id || id === '-1') { unload(); return state.log.warn(`KWin didn't load its script (${out.trim()})`); }
+    // Plasma 6 names the script /Scripting/Script<id>; Plasma 5 named it /<id>.
+    const run6 = spawn('gdbus', dbus(`/Scripting/Script${id}`, 'org.kde.kwin.Script.run'), { stdio: 'ignore' });
+    run6.on('error', unload);
+    run6.on('close', (code) => {
+      if (!code) return setTimeout(unload, 1000);
+      spawn('gdbus', dbus(`/${id}`, 'org.kde.kwin.Script.run'), { stdio: 'ignore' })
+        .on('error', unload).on('close', () => setTimeout(unload, 1000));
+    });
+  });
 }
 
 function showInWindow(n) {
@@ -657,5 +781,5 @@ module.exports = {
   activate,
   deactivate,
   // For tests.
-  _test: { plain, summary, content, vscodeWindowNumber, macArgs, notLookingBecause, notifyReason, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
+  _test: { plain, summary, content, vscodeWindowNumber, macArgs, linuxArgs, kwinScript, notLookingBecause, notifyReason, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
 };

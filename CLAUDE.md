@@ -4,16 +4,16 @@ Standing instructions for Claude sessions in this repo.
 
 ## What this is
 
-Notifier for Claude Code: a VS Code extension that shows a system notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's window and tab forward. Windows since 1.0; macOS since 1.1; Linux planned. Built for the owner's own machines first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached, and the owner uploads the same `.vsix` to the VS Code Marketplace as publisher `abridgforth`, extension ID `abridgforth.notifier-for-claude-code`. The README goes onto the Marketplace page as it is, so its images and links must be full URLs. Changing the repo's visibility and publishing anywhere else are the owner's call.
+Notifier for Claude Code: a VS Code extension that shows a system notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's window and tab forward. Windows since 1.0; macOS since 1.1; Linux in 1.2 (not released yet). Built for the owner's own machines first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached, and the owner uploads the same `.vsix` to the VS Code Marketplace as publisher `abridgforth`, extension ID `abridgforth.notifier-for-claude-code`. The README goes onto the Marketplace page as it is, so its images and links must be full URLs. Changing the repo's visibility and publishing anywhere else are the owner's call.
 
 The owner works on a Windows PC and a Mac (macOS 27, Apple Silicon, Xcode). A Steam Deck (KDE Plasma) is the Linux test machine.
 
 ## In progress
 
 - **macOS:** released in 1.1.0. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Tested on the Mac with a real chat: it stays quiet while the chat is in front, also in one half of a split view with focus in the other, and notifies when VS Code isn't focused; clicking its notification from another VS Code window switches to the chat's window and tab.
-- **Docs:** the README, the changelog, the extension's summary and the GitHub repo's description cover macOS.
-- **Linux:** not started. Plan: `notify-send --action … --wait`, falling back to `gdbus` and the desktop's notification service, then opening the same `vscode://` link on a click. Waiting on the Steam Deck's details: session type, whether VS Code is the Flatpak, and which of `curl`, `notify-send` and `gdbus` exist inside it.
-- **Release:** 1.1.0 (Windows and macOS) is out. Next is Linux, in a minor version.
+- **Docs:** the README, the changelog and the extension's summary cover Linux, for 1.2.0. The GitHub repo's description still says Windows and macOS: the owner changes it.
+- **Linux:** done for 1.2.0, built and tested on the Steam Deck (KDE Plasma 6, Wayland, VS Code from the tarball at `~/VSCode-linux-x64`, not a Flatpak). Tested by hand: `notify-send --wait` shows it and reports the click, the logo needs a full path, `canberra-gtk-play` plays the sound (Plasma ignores notify-send's sound hint), `bin/code --open-url` opens the chat's link (`xdg-open` fails: the tarball registers no `vscode://` handler), and a KWin script brings VS Code forward (the activation token doesn't reach the running VS Code). Tested through the extension with real chats: it notifies when VS Code is behind other windows or minimized, stays quiet while the chat is in front, and a click un-minimizes VS Code and shows the chat. With a second VS Code window in front, a click brings forward the window that has the chat. Untested: other desktops than KDE Plasma, X11 sessions and a Flatpak VS Code.
+- **Release:** 1.1.0 (Windows and macOS) is out. `package.json` says 1.2.0 (Linux), not released yet; build its `.vsix` on the Mac with `--require-macos`.
 
 ## Layout
 
@@ -36,6 +36,7 @@ The owner works on a Windows PC and a Mac (macOS 27, Apple Silicon, Xcode). A St
 - **The link:** a click opens `vscode://anthropic.claude-code/open?session=<id>&windowId=<N>`, the Claude Code extension's own link, which reveals that chat's open tab. `windowId` is VS Code's own window number, read from the window's log folder name (`…/windowN/exthost/…`); VS Code sends the link to that window and brings it forward. Without it, VS Code gives the link to the window used last, and Claude Code there opens an empty chat. The hub leaves `windowId` off when it shows an event no window claimed.
 - **Showing on Windows:** a toast through Windows PowerShell 5.1's WinRT API, sent as VS Code (`Microsoft.VisualStudioCode`, or Insiders).
 - **Showing on macOS:** macOS only lets an app bundle post notifications that act on a click, so the extension starts its helper app with `open -n -g -a …/NotifierForClaudeCode.app --args --title … --link …`. The helper asks for permission the first time (a banner, easy to miss), posts the notification and quits; a click starts it again to open the link. It writes problems to `macos-helper.log` in the extension's log folder, and the extension copies them into its own log. Ad-hoc signing is enough: files VS Code unpacks from an extension aren't quarantined. An active Focus delivers the notifications quietly to Notification Center, with no banner.
+- **Showing on Linux:** `notify-send --wait --action=default=…` with the logo's full path, plus `canberra-gtk-play -i message-new-instant` for the sound. A click runs VS Code's own `bin/code --open-url <link>` (found from `vscode.env.appRoot`), then on KDE loads a KWin script over D-Bus (`gdbus`, `org.kde.KWin /Scripting`) that activates the VS Code window whose title has this window's folder name. Without `notify-send`, or with one too old for `--wait`, it falls back to VS Code's own pop-up.
 - **Elsewhere:** VS Code's own pop-up, inside VS Code.
 
 ## Build, test, install
@@ -59,11 +60,19 @@ python3 tools/build_vsix.py --require-macos
 "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" --install-extension dist/notifier-for-claude-code-<version>.vsix --force
 ```
 
+Linux (Steam Deck, from the repo root):
+
+```sh
+NODE_PATH=tests/stub ELECTRON_RUN_AS_NODE=1 ~/VSCode-linux-x64/code tests/test.js
+python3 tools/build_vsix.py
+~/VSCode-linux-x64/bin/code --install-extension dist/notifier-for-claude-code-<version>.vsix --force
+```
+
 - **Releases:** build the release `.vsix` on the Mac with `--require-macos`, so it carries the helper. A `.vsix` built on Windows without the helper shows VS Code's own pop-ups on macOS.
 - **Reloading:** a window runs a newly installed version only after Developer: Reload Window. The hub window keeps running the old code until it's reloaded, so after an install, ask the owner to reload every open window.
 - **Settings Sync:** the owner syncs VS Code between machines, which installs the Marketplace version. After installing a `.vsix`, check `~/.vscode/extensions` for the version actually installed.
 - **Live check:** `curl -s -X POST http://127.0.0.1:47613/ping` returns the hub window's id. Posting a fake event to `/event` shows a real notification.
-- **Log:** each window logs to `<logs>/<session>/windowN/exthost/abridgforth.notifier-for-claude-code/`, where `<logs>` is `%APPDATA%/Code/logs` on Windows and `~/Library/Application Support/Code/logs` on macOS. Read it when a notification is missing or doubled. On macOS, `log show --predicate 'process == "usernoted"'` shows what macOS did with a notification.
+- **Log:** each window logs to `<logs>/<session>/windowN/exthost/abridgforth.notifier-for-claude-code/`, where `<logs>` is `%APPDATA%/Code/logs` on Windows `~/Library/Application Support/Code/logs` on macOS and `~/.config/Code/logs` on Linux. Read it when a notification is missing or doubled. On macOS, `log show --predicate 'process == "usernoted"'` shows what macOS did with a notification.
 
 ## Rules
 

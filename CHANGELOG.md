@@ -2,6 +2,16 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-14
+
+### Added
+
+- Linux: notifications through `notify-send`, with the extension's logo and the sound theme's message sound. Clicking one opens the chat's tab through VS Code's own command line tool, and on KDE Plasma brings the VS Code window forward, also when it's minimized. Without `notify-send`, VS Code's own pop-ups as before.
+
+### Changed
+
+- The extension's summary, README and settings say Windows, macOS and Linux, and the README shows a Linux notification.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
