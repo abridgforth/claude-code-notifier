@@ -1,8 +1,8 @@
 {
-  "name": "claude-code-notifier",
+  "name": "notifier-for-claude-code",
   "displayName": "Notifier for Claude Code",
   "description": "Windows notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "abridgforth",
   "license": "MIT",
   "repository": {

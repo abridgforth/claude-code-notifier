@@ -34,18 +34,18 @@ NODE_PATH="$(cygpath -w tests/stub)" ELECTRON_RUN_AS_NODE=1 "$LOCALAPPDATA/Progr
 
 # Build and install
 py -3.12 tools/build_vsix.py
-"$LOCALAPPDATA/Programs/Microsoft VS Code/bin/code" --install-extension dist/claude-code-notifier-<version>.vsix --force
+"$LOCALAPPDATA/Programs/Microsoft VS Code/bin/code" --install-extension dist/notifier-for-claude-code-<version>.vsix --force
 ```
 
 - **Reloading:** a window runs a newly installed version only after Developer: Reload Window. The hub window keeps running the old code until it's reloaded, so after an install, ask the owner to reload every open window.
 - **Live check:** `curl -s -X POST http://127.0.0.1:47613/ping` returns the hub window's id. Posting a fake event to `/event` shows a real notification.
-- **Log:** each window logs to `%APPDATA%/Code/logs/<session>/windowN/exthost/abridgforth.claude-code-notifier/`. Read it when a notification is missing or doubled.
+- **Log:** each window logs to `%APPDATA%/Code/logs/<session>/windowN/exthost/abridgforth.notifier-for-claude-code/`. Read it when a notification is missing or doubled.
 
 ## Rules
 
 - **Never change the owner's Windows registry**, not even a per-user key that looks harmless. "Test it" is not permission for system changes. A custom notification sender (its own name and icon in the header) needs a registry entry or a Start-menu shortcut, so the toasts stay sent as VS Code.
 - **Never start PowerShell with `-EncodedCommand`.** Microsoft Defender on this PC blocks it as a severe threat. Pass plain `-Command` text, with data in environment variables. Never add a Defender exclusion.
-- **Never give a notification a `vscode://file/<folder>` link.** Clicking one replaced the owner's project window with that folder. A toast with no link at all is no fix either: clicking it makes Windows start a blank VS Code window. A notification with no chat to open links to `vscode://abridgforth.claude-code-notifier/` instead, which only brings VS Code forward.
+- **Never give a notification a `vscode://file/<folder>` link.** Clicking one replaced the owner's project window with that folder. A toast with no link at all is no fix either: clicking it makes Windows start a blank VS Code window. A notification with no chat to open links to `vscode://abridgforth.notifier-for-claude-code/` instead, which only brings VS Code forward.
 - **Ask before changing `~/.claude/settings.json`.** It holds the owner's live hooks and other settings. Back it up before writing, and keep every other key.
 - **Git:** commit as `abridgforth <18434127+abridgforth@users.noreply.github.com>`, which is already set in this repo's config; the global config has a personal email that must not appear. No AI attribution in commits. Commit only when the owner asks. The owner pushes to `main` themselves, because Claude's auto-mode rules block `git push origin main`.
 - **Changelog:** Keep a Changelog 1.1.0 in `CHANGELOG.md`; versions follow SemVer, and the version is in `package.json`.

@@ -391,7 +391,7 @@ function toastXml(n, c) {
   return parts.join('');
 }
 
-// vscode://abridgforth.claude-code-notifier/ in VS Code, vscode-insiders://… in Insiders.
+// vscode://abridgforth.notifier-for-claude-code/ in VS Code, vscode-insiders://… in Insiders.
 function selfUri() {
   return `${vscode.env.uriScheme || 'vscode'}://${state.ctx.extension.id}/`;
 }
