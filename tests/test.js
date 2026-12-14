@@ -1,0 +1,37 @@
+const path = require('path');
+const assert = require('assert');
+const vscode = require('vscode');
+// Run: see CLAUDE.md. NODE_PATH must point at tests/stub so require('vscode') finds the stub.
+const ext = require(path.join(__dirname, '..', 'extension.js'));
+const t = ext._test;
+t.state.ctx = { extensionPath: path.join(__dirname, '..'), extension: { id: 'local.claude-code-notifier' } }; vscode.env.uriScheme = 'vscode';
+const c = { finished: true, needsYou: true, idle: true, skipWhenLooking: true, title: 'chat', body: 'middle', logo: true, buttons: false, sound: true };
+// plain
+assert.strictEqual(t.plain('## Head\n| a | b |\n|---|---|\n| 1 | 2 |\n- **bold** and `code` [link](http://x)'), 'Head a · b 1 · 2 bold and code link');
+// content: question
+let n = t.content({ hook_event_name: 'Stop', session_id: 'abc', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nShould I merge?' }, c, 'My chat');
+assert.deepStrictEqual(n, { title: 'My chat', status: 'Claude has a question', lines: ['Should I merge?'], link: 'vscode://anthropic.claude-code/open?session=abc' });
+n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nAll merged.' }, c, '');
+assert.deepStrictEqual(n, { title: 'proj', status: 'Claude finished', lines: ['Ready for your next message'], link: '' });
+n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nAll merged.' }, Object.assign({}, c, { body: 'full' }), 'T');
+assert.deepStrictEqual(n.lines, ['Done.', 'All merged.']);
+n = t.content({ hook_event_name: 'Notification', message: 'Claude needs your permission to use Bash' }, Object.assign({}, c, { body: 'none' }), 'T');
+assert.deepStrictEqual([n.status, n.lines], ['Claude needs you', []]);
+// xml: no link => background, no file:// to folder
+let x = t.toastXml({ title: 'A & B', status: 'S', lines: ['q <1>'], link: '' }, c);
+assert(x.startsWith('<toast activationType="protocol" launch="vscode://local.claude-code-notifier/">') && x.includes('A &amp; B') && x.includes('q &lt;1&gt;') && x.includes('appLogoOverride') && !x.includes('vscode://file'));
+x = t.toastXml({ title: 'A', status: 'S', lines: [], link: 'vscode://anthropic.claude-code/open?session=a' }, Object.assign({}, c, { buttons: true, sound: false }));
+assert(x.includes('activationType="protocol" launch=') && x.includes('Open chat') && x.includes('<audio silent="true"/>') && !x.includes('<group>'));
+// decide
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, Object.assign({}, c, { finished: false }), '', true), 'off-finished');
+assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'idle_prompt' }, Object.assign({}, c, { idle: false }), '', true), 'off-idle');
+assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'permission_prompt' }, Object.assign({}, c, { needsYou: false }), '', true), 'off-needs-you');
+vscode.window.tabGroups.activeTabGroup.activeTab = { label: 'Build the notifier ext…', input: new vscode.TabInputWebview('x') };
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'skip');
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', false), 'notify');
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Other chat', true), 'notify');
+vscode.window.state.focused = false;
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'notify');
+t.state.lastFinish.set('s1', Date.now());
+assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'idle_prompt', session_id: 's1' }, c, '', true), 'skip-idle');
+console.log('all passed');
