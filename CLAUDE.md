@@ -11,7 +11,7 @@ The owner works on a Windows PC and a Mac (macOS 27, Apple Silicon, Xcode). A St
 ## In progress (`macos-support` branch)
 
 - **macOS:** works. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Still to test on the Mac: a real chat's notification, clicked from another window, should switch to the chat's window and tab; a chat finishing while you look at it should stay quiet.
-- **Docs:** the README doesn't cover macOS yet: the permission banner on first use, Focus holding banners back, building the helper. The changelog's Unreleased entry does.
+- **Docs:** the README and the changelog's Unreleased entry cover macOS. Before the 1.1.0 release, `package.json`'s description and the GitHub repo's description still say "Windows notifications".
 - **Linux:** not started. Plan: `notify-send --action … --wait`, falling back to `gdbus` and the desktop's notification service, then opening the same `vscode://` link on a click. Waiting on the Steam Deck's details: session type, whether VS Code is the Flatpak, and which of `curl`, `notify-send` and `gdbus` exist inside it.
 - **Release:** 1.1.0 once macOS is tested, or once Linux is done too: the owner's call. Merge `macos-support` into `main` first.
 
