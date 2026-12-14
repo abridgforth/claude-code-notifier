@@ -1,7 +1,7 @@
 {
   "name": "notifier-for-claude-code",
   "displayName": "Notifier for Claude Code",
-  "description": "Windows notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
+  "description": "Windows and macOS notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
   "version": "1.1.0",
   "publisher": "abridgforth",
   "license": "MIT",
@@ -24,7 +24,8 @@
     "claude",
     "claude code",
     "notifications",
-    "toast"
+    "toast",
+    "macos"
   ],
   "extensionKind": [
     "ui"
