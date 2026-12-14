@@ -8,7 +8,11 @@ All notable changes are listed here, following [Keep a Changelog 1.1.0](https://
 
 - macOS: notifications through a small helper app shipped inside the extension. Clicking one brings the chat's VS Code window and tab forward, as on Windows.
 - **Skip When Showing** setting, off by default: also stay quiet while the chat's tab is active in a VS Code window that isn't focused, such as VS Code on a screen of its own.
-- The log says why each notification was shown, such as "VS Code is not focused" or the name of the active tab.
+- The log says why each notification was shown, such as "VS Code is not focused" or the names of the showing tabs.
+
+### Fixed
+
+- A chat counts as in front when its tab is showing in any editor group, not only in the group that has focus. Before, with the chat in one half of a split view and focus in the other, you got a notification while looking at the chat.
 
 ## [1.0.2] - 2026-12-14
 

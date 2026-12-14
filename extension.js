@@ -225,19 +225,23 @@ function isIdleReminder(e) {
 }
 
 // Why you aren't looking at this chat, or '' when you are: this window is
-// focused (or, with Skip When Showing, merely open) and its active tab is the
-// chat's Claude tab. VS Code may shorten a long tab name with "…", so the names
+// focused (or, with Skip When Showing, merely open) and the chat's Claude tab is
+// the showing tab of any editor group (a split view counts, not only the group
+// that has focus). VS Code may shorten a long tab name with "…", so the names
 // are prefix-matched. VS Code can't tell whether an unfocused window is visible.
 function notLookingBecause(chatTitle, c) {
   if (!chatTitle) return "the chat's title isn't known";
   if (!vscode.window.state.focused && !c.skipWhenShowing) return 'VS Code is not focused';
-  const group = vscode.window.tabGroups.activeTabGroup;
-  const tab = group && group.activeTab;
-  if (!tab) return 'no tab is open';
-  const label = tab.label.replace(/…$/, '').replace(/\.+$/, '').trim();
-  const isChat = tab.input instanceof vscode.TabInputWebview && label.length >= 3 &&
-    (chatTitle.startsWith(label) || label.startsWith(chatTitle));
-  return isChat ? '' : `the active tab is "${oneLine(tab.label, 40)}"`;
+  const tabGroups = vscode.window.tabGroups;
+  const tabs = (tabGroups.all || [tabGroups.activeTabGroup]).map((g) => g && g.activeTab).filter(Boolean);
+  if (!tabs.length) return 'no tab is open';
+  const isChat = (tab) => {
+    const label = tab.label.replace(/…$/, '').replace(/\.+$/, '').trim();
+    return tab.input instanceof vscode.TabInputWebview && label.length >= 3 &&
+      (chatTitle.startsWith(label) || label.startsWith(chatTitle));
+  };
+  if (tabs.some(isChat)) return '';
+  return `the showing tabs are ${tabs.map((t) => `"${oneLine(t.label, 40)}"`).join(', ')}`;
 }
 
 // For the log: why a notification wasn't skipped as "you're looking at it".

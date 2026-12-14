@@ -46,6 +46,16 @@ vscode.window.tabGroups.activeTabGroup.activeTab = { label: 'Build the notifier 
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'skip');
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', false), 'notify');
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Other chat', true), 'notify');
+// split view: the chat shows in another group while a different tab has focus
+const groups = vscode.window.tabGroups;
+const chatGroup = { activeTab: groups.activeTabGroup.activeTab };
+groups.activeTabGroup = { activeTab: { label: 'Extension: Notifier for Claude Code', input: new vscode.TabInputWebview('y') } };
+groups.all.splice(0, groups.all.length, chatGroup, groups.activeTabGroup);
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'skip');
+chatGroup.activeTab = { label: 'extension.js', input: {} };
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'notify');
+groups.activeTabGroup.activeTab = { label: 'Build the notifier ext…', input: new vscode.TabInputWebview('x') };
+groups.all.splice(0, groups.all.length, groups.activeTabGroup);
 vscode.window.state.focused = false;
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'notify');
 // Skip When Showing: the chat's tab is active, VS Code isn't focused
@@ -58,10 +68,13 @@ assert.strictEqual(t.notLookingBecause('Build the notifier extension', c), 'VS C
 assert.strictEqual(t.notLookingBecause('Build the notifier extension', cs), '');
 assert.strictEqual(t.notLookingBecause('', cs), "the chat's title isn't known");
 vscode.window.tabGroups.activeTabGroup.activeTab = { label: 'CLAUDE.md', input: {} };
-assert.strictEqual(t.notLookingBecause('Build the notifier extension', cs), 'the active tab is "CLAUDE.md"');
-assert.strictEqual(t.notifyReason(cs, 'Build the notifier extension', true), 'the active tab is "CLAUDE.md"');
+assert.strictEqual(t.notLookingBecause('Build the notifier extension', cs), 'the showing tabs are "CLAUDE.md"');
+assert.strictEqual(t.notifyReason(cs, 'Build the notifier extension', true), 'the showing tabs are "CLAUDE.md"');
 assert.strictEqual(t.notifyReason(Object.assign({}, c, { skipWhenLooking: false }), 'X', true), 'Skip When Looking is off');
 assert.strictEqual(t.notifyReason(c, 'X', false), "no window has the chat's folder");
+groups.all.push({ activeTab: { label: 'Other chat', input: new vscode.TabInputWebview('x') } });
+assert.strictEqual(t.notLookingBecause('Build the notifier extension', cs), 'the showing tabs are "CLAUDE.md", "Other chat"');
+groups.all.pop();
 vscode.window.tabGroups.activeTabGroup.activeTab = null;
 assert.strictEqual(t.notLookingBecause('X', cs), 'no tab is open');
 t.state.lastFinish.set('s1', Date.now());

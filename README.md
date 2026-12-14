@@ -10,7 +10,7 @@ It shows three kinds:
 - **Claude needs you**: a chat is waiting on a permission prompt or a question mid-task.
 - **Waiting for your input**: Claude Code's reminder after a chat has sat idle. Skipped if the same chat already sent "finished" in the last 3 minutes.
 
-Clicking a notification switches to the VS Code window that has the chat and brings its tab forward. While that chat's tab is the active tab in a focused VS Code window, it stays quiet.
+Clicking a notification switches to the VS Code window that has the chat and brings its tab forward. While that chat's tab is showing in a focused VS Code window, also in one half of a split view, it stays quiet.
 
 Not affiliated with Anthropic.
 
