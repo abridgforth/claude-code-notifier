@@ -2,13 +2,17 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-14
 
 ### Added
 
 - macOS: notifications through a small helper app shipped inside the extension. Clicking one brings the chat's VS Code window and tab forward, as on Windows.
-- **Skip When Showing** setting, off by default: also stay quiet while the chat's tab is active in a VS Code window that isn't focused, such as VS Code on a screen of its own.
+- **Skip When Showing** setting, off by default: also stay quiet while the chat's tab is showing in a VS Code window that isn't focused, such as VS Code on a screen of its own.
 - The log says why each notification was shown, such as "VS Code is not focused" or the names of the showing tabs.
+
+### Changed
+
+- The extension's summary, README and settings say Windows and macOS, and "system notification" where they said "Windows notification".
 
 ### Fixed
 
