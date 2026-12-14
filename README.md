@@ -18,7 +18,11 @@ Not affiliated with Anthropic.
 
 New Claude Code chats pick up the hooks; an open chat picks them up when it next reads its settings.
 
-**Remove Claude Code Hooks** takes them out again. Uninstalling the extension doesn't remove them; with the extension gone, they do nothing.
+**Remove Claude Code Hooks** takes them out again.
+
+## Uninstalling
+
+Run **Notifier for Claude Code: Remove Claude Code Hooks** first, then uninstall. Uninstalling doesn't remove the hooks, because VS Code gives extensions no reliable way to clean up when they're uninstalled. Hooks left behind are harmless: with nothing listening, each one is a curl call that fails quietly, and Claude Code carries on. To remove them later, delete the two hooks marked `# claude-code-notifier` from `~/.claude/settings.json`.
 
 ## How it works
 
@@ -29,7 +33,7 @@ A chat in the side bar or bottom panel can't be detected as "looked at", so thos
 ## Settings
 
 | Setting | Default | What it does |
-|---|---|---|
+| --- | --- | --- |
 | Notify On Finished | on | Notify when a chat finishes a reply |
 | Notify On Needs You | on | Notify on a permission prompt or question mid-task |
 | Notify On Idle Reminder | on | Notify on the "waiting for your input" reminder |
