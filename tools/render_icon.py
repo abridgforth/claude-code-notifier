@@ -2,8 +2,10 @@
 
     py -3.12 tools/render_icon.py
 
-Writes images/icon.png (128 px, the extension icon) and images/icon-256.png
-(shown in notifications, sharp on high-DPI screens). Transparent corners.
+Writes images/icon.png (128 px, the extension icon), images/icon-256.png
+(shown in Windows notifications, sharp on high-DPI screens) and
+images/icon-1024.png (the source of the macOS helper app's icon). Transparent
+corners.
 """
 import os
 import pathlib
@@ -33,3 +35,4 @@ def render(size, out):
 
 render(128, ROOT / "images" / "icon.png")
 render(256, ROOT / "images" / "icon-256.png")
+render(1024, ROOT / "images" / "icon-1024.png")

@@ -1,14 +1,24 @@
 """Package the extension as a .vsix without Node.js.
 
 A .vsix is a zip with [Content_Types].xml, extension.vsixmanifest and the
-extension's files under extension/. Usage: python tools/build_vsix.py
+extension's files under extension/. Usage:
+
+    python tools/build_vsix.py [--require-macos]
+
+It includes the macOS helper app (bin/macos/NotifierForClaudeCode.app) when
+tools/build_macos_helper.sh has built it on a Mac. Without it, the .vsix works
+everywhere but shows VS Code's own pop-ups on macOS; --require-macos refuses to
+build a release that way.
 """
 import json
 import pathlib
+import sys
+import urllib.parse
 import zipfile
 from xml.sax.saxutils import escape, quoteattr
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+MAC_APP = "bin/macos/NotifierForClaudeCode.app"
 FILES = [
     "package.json",
     "extension.js",
@@ -78,28 +88,68 @@ def manifest(pkg):
 """
 
 
-CONTENT_TYPES = """<?xml version="1.0" encoding="utf-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension=".vsixmanifest" ContentType="text/xml" />
-  <Default Extension=".json" ContentType="application/json" />
-  <Default Extension=".js" ContentType="application/javascript" />
-  <Default Extension=".md" ContentType="text/markdown" />
-  <Default Extension=".png" ContentType="image/png" />
-  <Default Extension=".txt" ContentType="text/plain" />
-</Types>
-"""
+CONTENT_TYPES = {
+    ".vsixmanifest": "text/xml",
+    ".json": "application/json",
+    ".js": "application/javascript",
+    ".md": "text/markdown",
+    ".png": "image/png",
+    ".txt": "text/plain",
+    ".plist": "application/xml",
+}
+
+
+def content_types(names):
+    """Every part needs a content type: by extension, or one by one for the
+    macOS helper's files that have none (its executable, CodeResources)."""
+    lines = ['<?xml version="1.0" encoding="utf-8"?>',
+             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">']
+    exts = dict(CONTENT_TYPES)
+    for n in names:
+        ext = pathlib.PurePosixPath(n).suffix
+        if ext:
+            exts.setdefault(ext, "application/octet-stream")
+    lines += [f'  <Default Extension={quoteattr(e)} ContentType={quoteattr(t)} />' for e, t in exts.items()]
+    for n in names:
+        if not pathlib.PurePosixPath(n).suffix:
+            part = "/" + urllib.parse.quote(n)
+            lines.append(f'  <Override PartName={quoteattr(part)} ContentType="application/octet-stream" />')
+    lines.append("</Types>")
+    return "\n".join(lines) + "\n"
+
+
+def entries():
+    """(source file, path in the .vsix, executable) for everything shipped."""
+    out = [(ROOT / f, "extension/" + f, False) for f in FILES]
+    out.append((ROOT / "LICENSE", "extension/LICENSE.txt", False))
+    app = ROOT / MAC_APP
+    if app.is_dir():
+        for f in sorted(p for p in app.rglob("*") if p.is_file()):
+            rel = f.relative_to(ROOT).as_posix()
+            out.append((f, "extension/" + rel, "/Contents/MacOS/" in rel))
+    return out
 
 
 def main():
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    files = entries()
+    has_mac = any(name.startswith("extension/" + MAC_APP + "/") for _, name, _ in files)
+    if not has_mac:
+        if "--require-macos" in sys.argv:
+            sys.exit(f"{MAC_APP} is missing: build it on a Mac with tools/build_macos_helper.sh")
+        print(f"note: no {MAC_APP}, so this .vsix shows VS Code's own pop-ups on macOS", file=sys.stderr)
     out = ROOT / "dist" / f"{pkg['name']}-{pkg['version']}.vsix"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", CONTENT_TYPES)
+        z.writestr("[Content_Types].xml", content_types([name for _, name, _ in files]))
         z.writestr("extension.vsixmanifest", manifest(pkg))
-        for f in FILES:
-            z.write(ROOT / f, "extension/" + f)
-        z.write(ROOT / "LICENSE", "extension/LICENSE.txt")
+        for src, name, executable in files:
+            # Unix permissions, so VS Code unpacks the macOS helper as executable.
+            info = zipfile.ZipInfo.from_file(src, name)
+            info.create_system = 3
+            info.external_attr = (0o100755 if executable else 0o100644) << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, src.read_bytes())
     print(out)
 
 

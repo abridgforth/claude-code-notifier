@@ -2,6 +2,12 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- macOS: notifications through a small helper app shipped inside the extension. Clicking one brings the chat's VS Code window and tab forward, as on Windows.
+
 ## [1.0.2] - 2026-12-14
 
 ### Changed

@@ -413,11 +413,24 @@ const TOAST_PS =
   '[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($env:CLAUDE_NOTIFIER_APP).Show(' +
   '(New-Object Windows.UI.Notifications.ToastNotification $d))';
 
+// The system notification: a Windows toast, a macOS notification through the
+// helper app, or (elsewhere, for now) VS Code's own pop-up.
 function showToast(n, c) {
-  if (process.platform !== 'win32') return showInWindow(n);
+  if (process.platform === 'win32') return showWindowsToast(n, c);
+  if (process.platform === 'darwin') return showMacNotification(n, c);
+  return showInWindow(n);
+}
+
+function showWindowsToast(n, c) {
   const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  const child = spawn(ps, ['-NoProfile', '-NonInteractive', '-Command', TOAST_PS], {
-    env: Object.assign({}, process.env, { CLAUDE_NOTIFIER_XML: toastXml(n, c), CLAUDE_NOTIFIER_APP: appId() }),
+  run(ps, ['-NoProfile', '-NonInteractive', '-Command', TOAST_PS],
+    { CLAUDE_NOTIFIER_XML: toastXml(n, c), CLAUDE_NOTIFIER_APP: appId() });
+}
+
+// Runs a command quietly and logs it if it fails.
+function run(cmd, args, env, onClose) {
+  const child = spawn(cmd, args, {
+    env: Object.assign({}, process.env, env || {}),
     windowsHide: true,
     stdio: ['ignore', 'ignore', 'pipe'],
   });
@@ -426,7 +439,50 @@ function showToast(n, c) {
   child.on('error', (e) => state.log.error(`Notification failed to start: ${e.message}`));
   child.on('close', (code) => {
     if (code) state.log.error(`Notification failed (${code}): ${err.trim().slice(0, 300)}`);
+    if (onClose) onClose(code);
   });
+}
+
+// ---------------------------------------------------------------- macOS
+
+// macOS only lets an app bundle post notifications that do something when
+// clicked, so the extension ships a small helper app (macos/main.swift, built by
+// tools/build_macos_helper.sh). It posts the notification and quits; a click
+// starts it again to open the link.
+const MAC_APP = path.join('bin', 'macos', 'NotifierForClaudeCode.app');
+
+function macArgs(n, c, app, logFile) {
+  const args = ['-n', '-g', '-a', app, '--args',
+    '--title', oneLine(n.title, 70),
+    '--subtitle', n.status,
+    '--body', n.lines.map((l) => oneLine(l, 130)).join('\n'),
+    // No chat to open: this extension's own link, which only brings VS Code forward.
+    '--link', n.link || selfUri(),
+    '--log', logFile];
+  if (!c.sound) args.push('--silent');
+  return args;
+}
+
+function showMacNotification(n, c) {
+  const app = path.join(state.ctx.extensionPath, MAC_APP);
+  if (!fs.existsSync(app)) {
+    state.log.warn(`The macOS helper app is missing (${MAC_APP}); showing VS Code's own pop-up`);
+    return showInWindow(n);
+  }
+  // A .vsix doesn't always keep the executable bit.
+  try { fs.chmodSync(path.join(app, 'Contents', 'MacOS', 'notifier-helper'), 0o755); } catch { /* try anyway */ }
+  const logDir = state.ctx.logUri.fsPath;
+  const logFile = path.join(logDir, 'macos-helper.log');
+  let from = 0;
+  try { fs.mkdirSync(logDir, { recursive: true }); from = fs.statSync(logFile).size; } catch { /* no log yet */ }
+  // The helper reports problems (such as notifications turned off) in its log;
+  // copy anything new into this extension's log.
+  run('/usr/bin/open', macArgs(n, c, app, logFile), null, () => setTimeout(() => {
+    try {
+      const text = fs.readFileSync(logFile, 'utf8').slice(from).trim();
+      if (text) state.log.warn(`macOS helper: ${text}`);
+    } catch { /* nothing logged */ }
+  }, 4000));
 }
 
 function showInWindow(n) {
@@ -583,5 +639,5 @@ module.exports = {
   activate,
   deactivate,
   // For tests.
-  _test: { plain, summary, content, vscodeWindowNumber, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
+  _test: { plain, summary, content, vscodeWindowNumber, macArgs, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
 };

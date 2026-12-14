@@ -33,6 +33,11 @@ let x = t.toastXml({ title: 'A & B', status: 'S', lines: ['q <1>'], link: '' }, 
 assert(x.startsWith('<toast activationType="protocol" launch="vscode://abridgforth.notifier-for-claude-code/">') && x.includes('A &amp; B') && x.includes('q &lt;1&gt;') && x.includes('appLogoOverride') && !x.includes('vscode://file'));
 x = t.toastXml({ title: 'A', status: 'S', lines: [], link: 'vscode://anthropic.claude-code/open?session=a' }, Object.assign({}, c, { buttons: true, sound: false }));
 assert(x.includes('activationType="protocol" launch=') && x.includes('Open chat') && x.includes('<audio silent="true"/>') && !x.includes('<group>'));
+// macArgs: the helper app's arguments
+let a = t.macArgs({ title: 'My chat', status: 'Claude finished', lines: ['Line one', 'Line two'], link: 'vscode://anthropic.claude-code/open?session=abc&windowId=2' }, c, '/x/H.app', '/l/h.log');
+assert.deepStrictEqual(a, ['-n', '-g', '-a', '/x/H.app', '--args', '--title', 'My chat', '--subtitle', 'Claude finished', '--body', 'Line one\nLine two', '--link', 'vscode://anthropic.claude-code/open?session=abc&windowId=2', '--log', '/l/h.log']);
+a = t.macArgs({ title: 'T', status: 'S', lines: [], link: '' }, Object.assign({}, c, { sound: false }), '/x/H.app', '/l/h.log');
+assert(a.includes('--silent') && a[a.indexOf('--link') + 1] === 'vscode://abridgforth.notifier-for-claude-code/' && a[a.indexOf('--body') + 1] === '');
 // decide
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, Object.assign({}, c, { finished: false }), '', true), 'off-finished');
 assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'idle_prompt' }, Object.assign({}, c, { idle: false }), '', true), 'off-idle');
