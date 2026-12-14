@@ -84,6 +84,12 @@
           "order": 4,
           "description": "Stay quiet while that chat's tab is the active tab in a focused VS Code window. Chats in the side bar or bottom panel can't be detected and always notify."
         },
+        "claudeCodeNotifier.skipWhenShowing": {
+          "type": "boolean",
+          "default": false,
+          "order": 5,
+          "description": "With Skip When Looking on, also stay quiet while that chat's tab is the active tab in a VS Code window that isn't focused. Useful when VS Code is on a screen of its own. VS Code can't tell whether its window is covered or minimized, so with this on you won't be notified about that chat while VS Code is behind other windows either."
+        },
         "claudeCodeNotifier.whenVsCodeFocused": {
           "type": "string",
           "enum": [
@@ -95,7 +101,7 @@
             "If VS Code is the window in front, show VS Code's own pop-up instead; Windows notifications only when you're in another app."
           ],
           "default": "windows",
-          "order": 5,
+          "order": 6,
           "description": "Where the notification appears when the VS Code window is in front but you're on a different tab."
         },
         "claudeCodeNotifier.title": {

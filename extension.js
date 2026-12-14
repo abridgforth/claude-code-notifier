@@ -209,6 +209,7 @@ function cfg() {
     needsYou: c.get('notifyOnNeedsYou', true),
     idle: c.get('notifyOnIdleReminder', true),
     skipWhenLooking: c.get('skipWhenLooking', true),
+    skipWhenShowing: c.get('skipWhenShowing', false),
     whenFocused: c.get('whenVsCodeFocused', 'windows'),
     title: c.get('title', 'chat'),
     body: c.get('body', 'middle'),
@@ -223,15 +224,27 @@ function isIdleReminder(e) {
     (e.notification_type === 'idle_prompt' || /waiting for your input/i.test(e.message || ''));
 }
 
-// True when this window is focused and its active tab is this chat's Claude tab.
-// VS Code may shorten a long tab name with "…", so the names are prefix-matched.
-function lookingAt(chatTitle) {
-  if (!vscode.window.state.focused || !chatTitle) return false;
+// Why you aren't looking at this chat, or '' when you are: this window is
+// focused (or, with Skip When Showing, merely open) and its active tab is the
+// chat's Claude tab. VS Code may shorten a long tab name with "…", so the names
+// are prefix-matched. VS Code can't tell whether an unfocused window is visible.
+function notLookingBecause(chatTitle, c) {
+  if (!chatTitle) return "the chat's title isn't known";
+  if (!vscode.window.state.focused && !c.skipWhenShowing) return 'VS Code is not focused';
   const group = vscode.window.tabGroups.activeTabGroup;
   const tab = group && group.activeTab;
-  if (!tab || !(tab.input instanceof vscode.TabInputWebview)) return false;
+  if (!tab) return 'no tab is open';
   const label = tab.label.replace(/…$/, '').replace(/\.+$/, '').trim();
-  return label.length >= 3 && (chatTitle.startsWith(label) || label.startsWith(chatTitle));
+  const isChat = tab.input instanceof vscode.TabInputWebview && label.length >= 3 &&
+    (chatTitle.startsWith(label) || label.startsWith(chatTitle));
+  return isChat ? '' : `the active tab is "${oneLine(tab.label, 40)}"`;
+}
+
+// For the log: why a notification wasn't skipped as "you're looking at it".
+function notifyReason(c, chatTitle, inWindow) {
+  if (!c.skipWhenLooking) return 'Skip When Looking is off';
+  if (!inWindow) return "no window has the chat's folder";
+  return notLookingBecause(chatTitle, c) || 'looking, but an idle reminder';
 }
 
 function decide(e, c, chatTitle, inWindow) {
@@ -242,7 +255,7 @@ function decide(e, c, chatTitle, inWindow) {
     if (idle && !c.idle) return 'off-idle';
     if (!idle && !c.needsYou) return 'off-needs-you';
   }
-  if (c.skipWhenLooking && inWindow && lookingAt(chatTitle)) return 'skip';
+  if (c.skipWhenLooking && inWindow && !notLookingBecause(chatTitle, c)) return 'skip';
   if (isIdleReminder(e)) {
     const t = state.lastFinish.get(e.session_id);
     if (t && Date.now() - t <= IDLE_AFTER_FINISH_MS) return 'skip-idle';
@@ -256,8 +269,9 @@ async function deliver(e, opts = {}) {
   const c = cfg();
   const chatTitle = sessionTitle(e.transcript_path);
   const decision = decide(e, c, chatTitle, inWindow);
+  const why = decision === 'notify' ? ` (${notifyReason(c, chatTitle, inWindow)})` : '';
   state.log.info(`${e.hook_event_name || '?'} ${e.notification_type || '-'} ` +
-    `${String(e.session_id || '?').slice(0, 8)} ${decision}: ${oneLine(e.message || e.last_assistant_message || '', 60)}`);
+    `${String(e.session_id || '?').slice(0, 8)} ${decision}${why}: ${oneLine(e.message || e.last_assistant_message || '', 60)}`);
   if (decision !== 'notify') return;
   if (e.hook_event_name === 'Stop') state.lastFinish.set(e.session_id, Date.now());
   // Only the window that holds the chat's folder sends clicks to itself. The hub
@@ -639,5 +653,5 @@ module.exports = {
   activate,
   deactivate,
   // For tests.
-  _test: { plain, summary, content, vscodeWindowNumber, macArgs, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
+  _test: { plain, summary, content, vscodeWindowNumber, macArgs, notLookingBecause, notifyReason, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
 };

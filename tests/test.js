@@ -48,6 +48,22 @@ assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier 
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Other chat', true), 'notify');
 vscode.window.state.focused = false;
 assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, c, 'Build the notifier extension', true), 'notify');
+// Skip When Showing: the chat's tab is active, VS Code isn't focused
+const cs = Object.assign({}, c, { skipWhenShowing: true });
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, cs, 'Build the notifier extension', true), 'skip');
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, cs, 'Other chat', true), 'notify');
+assert.strictEqual(t.decide({ hook_event_name: 'Stop' }, Object.assign({}, cs, { skipWhenLooking: false }), 'Build the notifier extension', true), 'notify');
+// The reasons logged with "notify"
+assert.strictEqual(t.notLookingBecause('Build the notifier extension', c), 'VS Code is not focused');
+assert.strictEqual(t.notLookingBecause('Build the notifier extension', cs), '');
+assert.strictEqual(t.notLookingBecause('', cs), "the chat's title isn't known");
+vscode.window.tabGroups.activeTabGroup.activeTab = { label: 'CLAUDE.md', input: {} };
+assert.strictEqual(t.notLookingBecause('Build the notifier extension', cs), 'the active tab is "CLAUDE.md"');
+assert.strictEqual(t.notifyReason(cs, 'Build the notifier extension', true), 'the active tab is "CLAUDE.md"');
+assert.strictEqual(t.notifyReason(Object.assign({}, c, { skipWhenLooking: false }), 'X', true), 'Skip When Looking is off');
+assert.strictEqual(t.notifyReason(c, 'X', false), "no window has the chat's folder");
+vscode.window.tabGroups.activeTabGroup.activeTab = null;
+assert.strictEqual(t.notLookingBecause('X', cs), 'no tab is open');
 t.state.lastFinish.set('s1', Date.now());
 assert.strictEqual(t.decide({ hook_event_name: 'Notification', notification_type: 'idle_prompt', session_id: 's1' }, c, '', true), 'skip-idle');
 console.log('all passed');
