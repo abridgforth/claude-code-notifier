@@ -10,9 +10,14 @@ Clicking a notification switches to the VS Code window that has the chat and bri
 
 Not affiliated with Anthropic.
 
+## Install
+
+1. Download `claude-code-notifier-<version>.vsix` from the [latest release](https://github.com/abridgforth/claude-code-notifier/releases/latest).
+2. In VS Code, open the Extensions view, click **…** at its top, choose **Install from VSIX…** and pick the file. Or run `code --install-extension claude-code-notifier-<version>.vsix`.
+
 ## Setup
 
-1. Install the extension.
+1. Install the extension (see above).
 2. Run **Notifier for Claude Code: Set Up Claude Code Hooks** from the Command Palette. It adds a Notification hook and a Stop hook to `~/.claude/settings.json`, after saving a backup next to it (`settings.json.bak-notifier`).
 3. Run **Notifier for Claude Code: Show Demo Notifications** to see how they look.
 
@@ -55,3 +60,7 @@ A chat in the side bar or bottom panel can't be detected as "looked at", so thos
 No Node.js needed: `python tools/build_vsix.py` writes `dist/claude-code-notifier-<version>.vsix`. Install it with `code --install-extension dist/claude-code-notifier-<version>.vsix`.
 
 `tools/render_icon.py` renders `images/icon.svg` to the PNGs with Microsoft Edge.
+
+## License
+
+[MIT](LICENSE)

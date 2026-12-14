@@ -4,7 +4,7 @@ Standing instructions for Claude sessions in this repo.
 
 ## What this is
 
-Notifier for Claude Code: a VS Code extension that shows a Windows notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's tab forward. Built for the owner's own PC first; the repo is private and nothing is published. Publishing (Marketplace, a public repo) is the owner's call.
+Notifier for Claude Code: a VS Code extension that shows a Windows notification when a Claude Code chat finishes or needs you, and stays quiet while that chat's tab is in front. Clicking a notification brings the chat's tab forward. Built for the owner's own PC first, and a public portfolio project under the MIT license. Releases are GitHub releases with the `.vsix` attached. Changing the repo's visibility and publishing anywhere else (such as the Marketplace) are the owner's call.
 
 ## Layout
 

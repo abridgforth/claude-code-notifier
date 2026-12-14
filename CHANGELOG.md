@@ -2,6 +2,14 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.0] - 2026-12-14
+
+First public release.
+
+### Added
+
+- MIT license.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

@@ -41,6 +41,7 @@ def manifest(pkg):
       <Property Id="Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown" Value="true" />
       <Property Id="Microsoft.VisualStudio.Services.Content.Pricing" Value="Free" />
     </Properties>
+    <License>extension/LICENSE.txt</License>
     <Icon>extension/{pkg["icon"]}</Icon>
   </Metadata>
   <Installation>
@@ -51,6 +52,7 @@ def manifest(pkg):
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/{pkg["icon"]}" Addressable="true" />
   </Assets>
 </PackageManifest>
@@ -64,6 +66,7 @@ CONTENT_TYPES = """<?xml version="1.0" encoding="utf-8"?>
   <Default Extension=".js" ContentType="application/javascript" />
   <Default Extension=".md" ContentType="text/markdown" />
   <Default Extension=".png" ContentType="image/png" />
+  <Default Extension=".txt" ContentType="text/plain" />
 </Types>
 """
 
@@ -77,6 +80,7 @@ def main():
         z.writestr("extension.vsixmanifest", manifest(pkg))
         for f in FILES:
             z.write(ROOT / f, "extension/" + f)
+        z.write(ROOT / "LICENSE", "extension/LICENSE.txt")
     print(out)
 
 

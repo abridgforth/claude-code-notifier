@@ -2,10 +2,18 @@
   "name": "claude-code-notifier",
   "displayName": "Notifier for Claude Code",
   "description": "Windows notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "publisher": "local",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abridgforth/claude-code-notifier.git"
+  },
+  "bugs": {
+    "url": "https://github.com/abridgforth/claude-code-notifier/issues"
+  },
+  "homepage": "https://github.com/abridgforth/claude-code-notifier#readme",
   "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.90.0"
