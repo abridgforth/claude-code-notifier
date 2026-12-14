@@ -33,6 +33,7 @@ const state = {
   ctx: null,
   log: null,
   windowId: crypto.randomUUID(),
+  vscodeWindow: '', // VS Code's own number for this window, from its log folder
   ownServer: null,
   ownPort: 0,
   hubServer: null,
@@ -46,6 +47,7 @@ const state = {
 function activate(ctx) {
   state.ctx = ctx;
   state.log = vscode.window.createOutputChannel('Notifier for Claude Code', { log: true });
+  state.vscodeWindow = vscodeWindowNumber(ctx.logUri && ctx.logUri.fsPath);
   ctx.subscriptions.push(
     state.log,
     vscode.commands.registerCommand(`${SECTION}.setupHooks`, setupHooks),
@@ -60,12 +62,21 @@ function activate(ctx) {
   state.ownServer = makeServer(windowHandler);
   state.ownServer.listen(0, '127.0.0.1', () => {
     state.ownPort = state.ownServer.address().port;
-    state.log.info(`Window ${state.windowId.slice(0, 8)} listening on ${state.ownPort}`);
+    state.log.info(`Window ${state.windowId.slice(0, 8)} (VS Code window ${state.vscodeWindow || '?'}) listening on ${state.ownPort}`);
     tryBecomeHub();
     heartbeat();
   });
   state.timer = setInterval(heartbeat, HEARTBEAT_MS);
   offerSetupOnce();
+}
+
+// VS Code names each window's log folder after its window number:
+// …/logs/<session>/window3/exthost/<extension>. A link with windowId=3 in its
+// query goes to that window, which comes forward. Without it, VS Code gives a
+// link to the window used last, which may not have the chat.
+function vscodeWindowNumber(logPath) {
+  const m = /[\\/]window(\d+)[\\/]/.exec(String(logPath || ''));
+  return m ? m[1] : '';
 }
 
 function deactivate() {
@@ -249,7 +260,9 @@ async function deliver(e, opts = {}) {
     `${String(e.session_id || '?').slice(0, 8)} ${decision}: ${oneLine(e.message || e.last_assistant_message || '', 60)}`);
   if (decision !== 'notify') return;
   if (e.hook_event_name === 'Stop') state.lastFinish.set(e.session_id, Date.now());
-  const n = content(e, c, chatTitle);
+  // Only the window that holds the chat's folder sends clicks to itself. The hub
+  // showing an event no window claimed leaves the link to VS Code's choice.
+  const n = content(e, c, chatTitle, inWindow ? state.vscodeWindow : '');
   if (c.whenFocused === 'inWindow' && vscode.window.state.focused) showInWindow(n);
   else showToast(n, c);
 }
@@ -305,7 +318,7 @@ function sessionTitle(transcriptPath) {
   return (custom || ai).trim();
 }
 
-function content(e, c, chatTitle) {
+function content(e, c, chatTitle, vscodeWindow = '') {
   const folder = path.basename(String(e.cwd || '').replace(/[\\/]+$/, '')) || 'Claude Code';
   const title = c.title === 'folder' ? folder : (chatTitle || folder);
   let status;
@@ -327,10 +340,12 @@ function content(e, c, chatTitle) {
   }
   if (c.body === 'none') lines = [];
   // Clicking opens the Claude Code extension's link for this chat, which brings
-  // its tab forward. No session, no click action: never a vscode://file/ link,
-  // which opens that folder in place of the current window's project.
+  // its tab forward; windowId sends the link to the window that has the chat.
+  // No session, no click action: never a vscode://file/ link, which opens that
+  // folder in place of the current window's project.
   const link = e.session_id
-    ? 'vscode://anthropic.claude-code/open?session=' + encodeURIComponent(e.session_id)
+    ? 'vscode://anthropic.claude-code/open?session=' + encodeURIComponent(e.session_id) +
+      (vscodeWindow ? '&windowId=' + vscodeWindow : '')
     : '';
   return { title, status, lines: lines.filter(Boolean), link };
 }
@@ -568,5 +583,5 @@ module.exports = {
   activate,
   deactivate,
   // For tests.
-  _test: { plain, summary, content, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
+  _test: { plain, summary, content, vscodeWindowNumber, toastXml, decide, isIdleReminder, oneLine, fileUrl, HOOK_COMMAND, state },
 };

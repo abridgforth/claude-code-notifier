@@ -2,7 +2,7 @@
   "name": "claude-code-notifier",
   "displayName": "Notifier for Claude Code",
   "description": "Windows notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "local",
   "license": "UNLICENSED",
   "private": true,

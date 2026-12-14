@@ -11,6 +11,17 @@ assert.strictEqual(t.plain('## Head\n| a | b |\n|---|---|\n| 1 | 2 |\n- **bold**
 // content: question
 let n = t.content({ hook_event_name: 'Stop', session_id: 'abc', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nShould I merge?' }, c, 'My chat');
 assert.deepStrictEqual(n, { title: 'My chat', status: 'Claude has a question', lines: ['Should I merge?'], link: 'vscode://anthropic.claude-code/open?session=abc' });
+// content: the window number sends the click to the window that has the chat
+n = t.content({ hook_event_name: 'Stop', session_id: 'abc', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.' }, c, 'T', '6');
+assert.strictEqual(n.link, 'vscode://anthropic.claude-code/open?session=abc&windowId=6');
+assert(t.toastXml(n, c).includes('launch="vscode://anthropic.claude-code/open?session=abc&amp;windowId=6"'));
+n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.' }, c, 'T', '6');
+assert.strictEqual(n.link, '');
+// vscodeWindowNumber
+assert.strictEqual(t.vscodeWindowNumber('C:\\Users\\U\\AppData\\Roaming\\Code\\logs\\20261214T042908\\window12\\exthost\\local.claude-code-notifier'), '12');
+assert.strictEqual(t.vscodeWindowNumber('/home/u/.config/Code/logs/x/window3/exthost/e'), '3');
+assert.strictEqual(t.vscodeWindowNumber(undefined), '');
+assert.strictEqual(t.vscodeWindowNumber('C:\\logs\\windows\\exthost'), '');
 n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nAll merged.' }, c, '');
 assert.deepStrictEqual(n, { title: 'proj', status: 'Claude finished', lines: ['Ready for your next message'], link: '' });
 n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.\n\nAll merged.' }, Object.assign({}, c, { body: 'full' }), 'T');

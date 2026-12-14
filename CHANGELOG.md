@@ -2,6 +2,12 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+
+- Clicking a notification from a chat in another VS Code window now switches to that window and its chat. Before, the click went to the window you were in, which opened a new, empty chat with "Couldn't open that session here".
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
