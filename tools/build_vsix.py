@@ -16,6 +16,7 @@ FILES = [
     "CHANGELOG.md",
     "images/icon.png",
     "images/icon-256.png",
+    "images/screenshot.png",
 ]
 
 

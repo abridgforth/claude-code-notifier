@@ -1,6 +1,10 @@
 # Notifier for Claude Code
 
-Windows notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code:
+Windows notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code.
+
+![A Windows notification from VS Code: the chat "VS Code chat notification click-through", with the status "Claude finished" and the body "Ready for your next message"](images/screenshot.png)
+
+It shows three kinds:
 
 - **Claude finished**: a chat finished its reply. If the reply ends with a question, the status says "Claude has a question" and the question is the body.
 - **Claude needs you**: a chat is waiting on a permission prompt or a question mid-task.
