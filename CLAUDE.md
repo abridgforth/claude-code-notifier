@@ -8,6 +8,14 @@ Notifier for Claude Code: a VS Code extension that shows a system notification w
 
 The owner works on a Windows PC and a Mac (macOS 27, Apple Silicon, Xcode). A Steam Deck (KDE Plasma) is the Linux test machine.
 
+The Steam Deck's setup:
+
+- **Desktop:** KDE Plasma 6 on Wayland.
+- **VS Code:** the tarball at `~/VSCode-linux-x64` (1.150 in December 2026), not a Flatpak. Its launcher is `~/.local/share/applications/vscode.desktop`, and no `vscode://` link handler is registered: `xdg-open vscode://…` fails with "Could not read file", while `~/VSCode-linux-x64/bin/code --open-url …` works.
+- **The notifier:** 1.2.1 from the Marketplace. Its hooks are set up in `~/.claude/settings.json`, with the backup `settings.json.bak-notifier`.
+- **Tools:** `notify-send` 0.8.8, `gdbus`, `canberra-gtk-play`, `curl`, `python3` and `sqlite3`. Neither Node.js, nor Pillow, nor ImageMagick.
+- **Git:** no global identity. This clone has the noreply identity set for the repo only.
+
 ## In progress
 
 - **macOS:** released in 1.1.0. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Tested on the Mac with a real chat: it stays quiet while the chat is in front, also in one half of a split view with focus in the other, and notifies when VS Code isn't focused; clicking its notification from another VS Code window switches to the chat's window and tab.
