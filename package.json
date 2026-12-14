@@ -1,0 +1,145 @@
+{
+  "name": "claude-code-notifier",
+  "displayName": "Notifier for Claude Code",
+  "description": "Windows notifications when a Claude Code chat finishes or needs you, quiet while you're looking at that chat. Not affiliated with Anthropic.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "private": true,
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "claude",
+    "claude code",
+    "notifications",
+    "toast"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeCodeNotifier.setupHooks",
+        "title": "Set Up Claude Code Hooks",
+        "category": "Notifier for Claude Code"
+      },
+      {
+        "command": "claudeCodeNotifier.removeHooks",
+        "title": "Remove Claude Code Hooks",
+        "category": "Notifier for Claude Code"
+      },
+      {
+        "command": "claudeCodeNotifier.demo",
+        "title": "Show Demo Notifications",
+        "category": "Notifier for Claude Code"
+      },
+      {
+        "command": "claudeCodeNotifier.showLog",
+        "title": "Show Log",
+        "category": "Notifier for Claude Code"
+      }
+    ],
+    "configuration": {
+      "title": "Notifier for Claude Code",
+      "properties": {
+        "claudeCodeNotifier.notifyOnFinished": {
+          "type": "boolean",
+          "default": true,
+          "order": 1,
+          "description": "Notify when a chat finishes a reply."
+        },
+        "claudeCodeNotifier.notifyOnNeedsYou": {
+          "type": "boolean",
+          "default": true,
+          "order": 2,
+          "description": "Notify when a chat needs you mid-task: a permission prompt or a question to answer."
+        },
+        "claudeCodeNotifier.notifyOnIdleReminder": {
+          "type": "boolean",
+          "default": true,
+          "order": 3,
+          "description": "Notify on Claude Code's \"waiting for your input\" reminder. Skipped anyway if that chat sent a \"finished\" notification in the last 3 minutes."
+        },
+        "claudeCodeNotifier.skipWhenLooking": {
+          "type": "boolean",
+          "default": true,
+          "order": 4,
+          "description": "Stay quiet while that chat's tab is the active tab in a focused VS Code window. Chats in the side bar or bottom panel can't be detected and always notify."
+        },
+        "claudeCodeNotifier.whenVsCodeFocused": {
+          "type": "string",
+          "enum": [
+            "windows",
+            "inWindow"
+          ],
+          "enumDescriptions": [
+            "Always show a Windows notification.",
+            "If VS Code is the window in front, show VS Code's own pop-up instead; Windows notifications only when you're in another app."
+          ],
+          "default": "windows",
+          "order": 5,
+          "description": "Where the notification appears when the VS Code window is in front but you're on a different tab."
+        },
+        "claudeCodeNotifier.title": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "folder"
+          ],
+          "enumDescriptions": [
+            "The chat's name (its tab name).",
+            "The project folder's name."
+          ],
+          "default": "chat",
+          "order": 10,
+          "description": "Notification title."
+        },
+        "claudeCodeNotifier.body": {
+          "type": "string",
+          "enum": [
+            "middle",
+            "full",
+            "none"
+          ],
+          "enumDescriptions": [
+            "One line: the reply's closing question if it ends with one, else \"Ready for your next message\".",
+            "The reply's first paragraph, then its closing question.",
+            "No body, just the title and status."
+          ],
+          "default": "middle",
+          "order": 11,
+          "description": "Body text under the title."
+        },
+        "claudeCodeNotifier.logo": {
+          "type": "boolean",
+          "default": true,
+          "order": 12,
+          "description": "Show the extension's logo beside the title."
+        },
+        "claudeCodeNotifier.buttons": {
+          "type": "boolean",
+          "default": false,
+          "order": 13,
+          "description": "Show \"Open chat\" and \"Dismiss\" buttons."
+        },
+        "claudeCodeNotifier.sound": {
+          "type": "boolean",
+          "default": true,
+          "order": 14,
+          "description": "Play the notification sound."
+        }
+      }
+    }
+  }
+}
