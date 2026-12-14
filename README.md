@@ -57,7 +57,7 @@ A chat in the side bar or bottom panel can't be detected as "looked at", so thos
 | Notify On Idle Reminder | on | Notify on the "waiting for your input" reminder |
 | Skip When Looking | on | Stay quiet while that chat's tab is active in a focused window |
 | Skip When Showing | off | Also stay quiet while that chat's tab is active in a window that isn't focused. Useful when VS Code is on a screen of its own; with it on, you also aren't notified about that chat while VS Code is behind other windows |
-| When VS Code Focused | windows | `inWindow` shows VS Code's own pop-up when VS Code is in front |
+| When VS Code Focused | windows | `windows` always shows a system notification, on macOS too; `inWindow` shows VS Code's own pop-up when VS Code is in front |
 | Title | chat | The chat's name, or the project folder's |
 | Body | middle | `middle`: the closing question or "Ready for your next message"; `full`: first paragraph and closing question; `none` |
 | Logo | on | The extension's logo beside the title (Windows; macOS always shows it) |

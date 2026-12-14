@@ -98,8 +98,8 @@
             "inWindow"
           ],
           "enumDescriptions": [
-            "Always show a Windows notification.",
-            "If VS Code is the window in front, show VS Code's own pop-up instead; Windows notifications only when you're in another app."
+            "Always show a system notification (Windows or macOS).",
+            "If VS Code is the window in front, show VS Code's own pop-up instead; system notifications only when you're in another app."
           ],
           "default": "windows",
           "order": 6,
