@@ -2,7 +2,7 @@
 
 Windows notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code.
 
-![A Windows notification from VS Code: the chat "VS Code chat notification click-through", with the status "Claude finished" and the body "Ready for your next message"](images/screenshot.png)
+![A Windows notification from VS Code: the chat "VS Code chat notification click-through", with the status "Claude finished" and the body "Ready for your next message"](https://raw.githubusercontent.com/abridgforth/claude-code-notifier/main/images/screenshot.png)
 
 It shows three kinds:
 
@@ -67,4 +67,4 @@ No Node.js needed: `python tools/build_vsix.py` writes `dist/claude-code-notifie
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/abridgforth/claude-code-notifier/blob/main/LICENSE)

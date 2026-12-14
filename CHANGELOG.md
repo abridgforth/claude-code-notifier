@@ -2,6 +2,13 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.1] - 2026-12-14
+
+### Changed
+
+- Published on the VS Code Marketplace, so the extension's ID is now `abridgforth.claude-code-notifier`. If you installed 1.0.0 from its `.vsix` (`local.claude-code-notifier`), uninstall that first, or every notification shows twice.
+- The README's screenshot and license links are full URLs, so they work on the Marketplace page.
+
 ## [1.0.0] - 2026-12-14
 
 First public release.

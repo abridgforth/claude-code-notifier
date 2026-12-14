@@ -4,7 +4,7 @@ const vscode = require('vscode');
 // Run: see CLAUDE.md. NODE_PATH must point at tests/stub so require('vscode') finds the stub.
 const ext = require(path.join(__dirname, '..', 'extension.js'));
 const t = ext._test;
-t.state.ctx = { extensionPath: path.join(__dirname, '..'), extension: { id: 'local.claude-code-notifier' } }; vscode.env.uriScheme = 'vscode';
+t.state.ctx = { extensionPath: path.join(__dirname, '..'), extension: { id: 'abridgforth.claude-code-notifier' } }; vscode.env.uriScheme = 'vscode';
 const c = { finished: true, needsYou: true, idle: true, skipWhenLooking: true, title: 'chat', body: 'middle', logo: true, buttons: false, sound: true };
 // plain
 assert.strictEqual(t.plain('## Head\n| a | b |\n|---|---|\n| 1 | 2 |\n- **bold** and `code` [link](http://x)'), 'Head a · b 1 · 2 bold and code link');
@@ -18,7 +18,7 @@ assert(t.toastXml(n, c).includes('launch="vscode://anthropic.claude-code/open?se
 n = t.content({ hook_event_name: 'Stop', cwd: 'C:\\x\\proj', last_assistant_message: 'Done.' }, c, 'T', '6');
 assert.strictEqual(n.link, '');
 // vscodeWindowNumber
-assert.strictEqual(t.vscodeWindowNumber('C:\\Users\\U\\AppData\\Roaming\\Code\\logs\\20261214T042908\\window12\\exthost\\local.claude-code-notifier'), '12');
+assert.strictEqual(t.vscodeWindowNumber('C:\\Users\\U\\AppData\\Roaming\\Code\\logs\\20261214T042908\\window12\\exthost\\abridgforth.claude-code-notifier'), '12');
 assert.strictEqual(t.vscodeWindowNumber('/home/u/.config/Code/logs/x/window3/exthost/e'), '3');
 assert.strictEqual(t.vscodeWindowNumber(undefined), '');
 assert.strictEqual(t.vscodeWindowNumber('C:\\logs\\windows\\exthost'), '');
@@ -30,7 +30,7 @@ n = t.content({ hook_event_name: 'Notification', message: 'Claude needs your per
 assert.deepStrictEqual([n.status, n.lines], ['Claude needs you', []]);
 // xml: no link => background, no file:// to folder
 let x = t.toastXml({ title: 'A & B', status: 'S', lines: ['q <1>'], link: '' }, c);
-assert(x.startsWith('<toast activationType="protocol" launch="vscode://local.claude-code-notifier/">') && x.includes('A &amp; B') && x.includes('q &lt;1&gt;') && x.includes('appLogoOverride') && !x.includes('vscode://file'));
+assert(x.startsWith('<toast activationType="protocol" launch="vscode://abridgforth.claude-code-notifier/">') && x.includes('A &amp; B') && x.includes('q &lt;1&gt;') && x.includes('appLogoOverride') && !x.includes('vscode://file'));
 x = t.toastXml({ title: 'A', status: 'S', lines: [], link: 'vscode://anthropic.claude-code/open?session=a' }, Object.assign({}, c, { buttons: true, sound: false }));
 assert(x.includes('activationType="protocol" launch=') && x.includes('Open chat') && x.includes('<audio silent="true"/>') && !x.includes('<group>'));
 // decide

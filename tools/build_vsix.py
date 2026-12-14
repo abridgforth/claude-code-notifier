@@ -20,6 +20,23 @@ FILES = [
 ]
 
 
+def links(pkg):
+    """The repository, issues and homepage links the Marketplace page shows."""
+    repo = pkg.get("repository", {}).get("url", "")
+    props = []
+    if repo:
+        props.append(("Source", repo))
+        if "github.com" in repo:
+            props.append(("GitHub", repo))
+    if pkg.get("bugs", {}).get("url"):
+        props.append(("Support", pkg["bugs"]["url"]))
+    if pkg.get("homepage"):
+        props.append(("Learn", pkg["homepage"]))
+    return "\n".join(
+        f'      <Property Id="Microsoft.VisualStudio.Services.Links.{k}" Value={quoteattr(v)} />' for k, v in props
+    )
+
+
 def manifest(pkg):
     kinds = ",".join(pkg.get("extensionKind", ["workspace"]))
     tags = ",".join(pkg.get("keywords", []))
@@ -40,6 +57,7 @@ def manifest(pkg):
       <Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value={quoteattr(kinds)} />
       <Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value="" />
       <Property Id="Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown" Value="true" />
+{links(pkg)}
       <Property Id="Microsoft.VisualStudio.Services.Content.Pricing" Value="Free" />
     </Properties>
     <License>extension/LICENSE.txt</License>
