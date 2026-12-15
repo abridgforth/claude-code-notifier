@@ -32,7 +32,7 @@ FILES = [
 
 
 def links(pkg):
-    """The repository, issues and homepage links the Marketplace page shows."""
+    """The links, banner and Q&A setting the Marketplace page shows."""
     repo = pkg.get("repository", {}).get("url", "")
     props = []
     if repo:
@@ -43,9 +43,18 @@ def links(pkg):
         props.append(("Support", pkg["bugs"]["url"]))
     if pkg.get("homepage"):
         props.append(("Learn", pkg["homepage"]))
-    return "\n".join(
-        f'      <Property Id="Microsoft.VisualStudio.Services.Links.{k}" Value={quoteattr(v)} />' for k, v in props
-    )
+    lines = [f'      <Property Id="Microsoft.VisualStudio.Services.Links.{k}" Value={quoteattr(v)} />' for k, v in props]
+    # The listing's banner color, and Q&A sent to GitHub Issues, as vsce writes them.
+    banner = pkg.get("galleryBanner", {})
+    if banner.get("color"):
+        lines.append(f'      <Property Id="Microsoft.VisualStudio.Services.Branding.Color" Value={quoteattr(banner["color"])} />')
+    if banner.get("theme"):
+        lines.append(f'      <Property Id="Microsoft.VisualStudio.Services.Branding.Theme" Value={quoteattr(banner["theme"])} />')
+    qna = pkg.get("qna")
+    if isinstance(qna, str) and qna.startswith("http"):
+        lines.append(f'      <Property Id="Microsoft.VisualStudio.Services.CustomerQnALink" Value={quoteattr(qna)} />')
+        lines.append('      <Property Id="Microsoft.VisualStudio.Services.EnableMarketplaceQnA" Value="false" />')
+    return "\n".join(lines)
 
 
 def manifest(pkg):

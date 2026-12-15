@@ -1,8 +1,8 @@
 {
   "name": "notifier-for-claude-code",
   "displayName": "Notifier for Claude Code",
-  "description": "Native Windows, macOS and Linux notifications, with your system's own sounds, when a Claude Code chat finishes or needs you. Quiet while you're looking at that chat. Not affiliated with Anthropic.",
-  "version": "1.2.3",
+  "description": "Native Windows, macOS and Linux notifications, with your system's own sounds, when a Claude Code chat finishes or needs you. Click one to jump straight to that chat, in the right VS Code window; quiet while you're looking at it. Not affiliated with Anthropic.",
+  "version": "1.2.4",
   "publisher": "abridgforth",
   "license": "MIT",
   "repository": {
@@ -14,17 +14,34 @@
   },
   "homepage": "https://github.com/abridgforth/claude-code-notifier#readme",
   "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#141413",
+    "theme": "dark"
+  },
+  "qna": "https://github.com/abridgforth/claude-code-notifier/issues",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
+    "AI",
     "Other"
   ],
   "keywords": [
     "claude",
     "claude code",
+    "claude-code",
+    "anthropic",
+    "ai",
+    "agent",
+    "coding agent",
     "notifications",
+    "notification",
+    "notify",
+    "desktop notifications",
     "toast",
+    "alert",
+    "sound",
+    "productivity",
     "windows",
     "macos",
     "linux"

@@ -2,6 +2,13 @@
 
 All notable changes are listed here, following [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.4] - 2026-12-14
+
+### Changed
+
+- The Marketplace listing: the AI category, more search keywords, a dark banner, Q&A on GitHub Issues, and a summary that says a click takes you straight to the chat.
+- The README: a Marketplace badge, installing from the Marketplace first, and the click-through in its opening lines.
+
 ## [1.2.3] - 2026-12-14
 
 ### Changed
