@@ -1,6 +1,6 @@
 # Notifier for Claude Code
 
-[![VS Code Marketplace](https://vsmarketplacebadges.dev/version-short/abridgforth.notifier-for-claude-code.svg)](https://marketplace.visualstudio.com/items?itemName=abridgforth.notifier-for-claude-code) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/abridgforth/claude-code-notifier/blob/main/LICENSE)
+[![VS Code Marketplace](https://vsmarketplacebadges.dev/version-short/abridgforth.notifier-for-claude-code.svg)](https://marketplace.visualstudio.com/items?itemName=abridgforth.notifier-for-claude-code) [![Build](https://github.com/abridgforth/claude-code-notifier/actions/workflows/build.yml/badge.svg)](https://github.com/abridgforth/claude-code-notifier/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/abridgforth/claude-code-notifier/blob/main/LICENSE)
 
 Native Windows, macOS and Linux notifications for [Claude Code](https://code.claude.com/docs) chats in VS Code. Click one to jump straight to that chat, even when it's in another VS Code window. Each one goes to your operating system's own notification center, with your system's own sound, so it looks and sounds like every other notification on your machine. That keeps the extension small and simple: plain JavaScript, with no dependencies.
 
@@ -87,6 +87,8 @@ A chat in the side bar or bottom panel can't be detected as "looked at", so thos
 No Node.js needed: `python tools/build_vsix.py` writes `dist/notifier-for-claude-code-<version>.vsix`. Install it with `code --install-extension dist/notifier-for-claude-code-<version>.vsix`.
 
 The macOS helper app is built on a Mac with Xcode or its command line tools: run `sh tools/build_macos_helper.sh` before `build_vsix.py`, and the `.vsix` includes it. Without the helper, the `.vsix` works but shows VS Code's own pop-ups on macOS; `python tools/build_vsix.py --require-macos` refuses to build one like that. The helper is ad-hoc signed, which is enough: macOS doesn't quarantine files VS Code unpacks from an extension.
+
+GitHub Actions builds every push on a macOS runner, helper included, and a `v*` tag turns that build into a GitHub release with the version's changelog entry as its notes.
 
 `tools/render_icon.py` renders `images/icon.svg` to the PNGs with Microsoft Edge.
 

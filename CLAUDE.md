@@ -21,7 +21,7 @@ The Steam Deck's setup:
 - **macOS:** released in 1.1.0. The helper builds, macOS delivers its notifications, and clicking one brings VS Code forward. Demo notifications arrive as banners once Focus is off. Tested on the Mac with a real chat: it stays quiet while the chat is in front, also in one half of a split view with focus in the other, and notifies when VS Code isn't focused; clicking its notification from another VS Code window switches to the chat's window and tab.
 - **Docs:** the README, the changelog and the extension's summary cover Linux, for 1.2.0. The summary and the README's opening say it uses the system's own notifications and sounds on all three.
 - **Linux:** done for 1.2.0, built and tested on the Steam Deck (KDE Plasma 6, Wayland, VS Code from the tarball at `~/VSCode-linux-x64`, not a Flatpak). Tested by hand: `notify-send --wait` shows it and reports the click, the logo needs a full path, `canberra-gtk-play` plays the sound (Plasma ignores notify-send's sound hint), `bin/code --open-url` opens the chat's link (`xdg-open` fails: the tarball registers no `vscode://` handler), and a KWin script brings VS Code forward (the activation token doesn't reach the running VS Code). Tested through the extension with real chats: it notifies when VS Code is behind other windows or minimized, stays quiet while the chat is in front, and a click un-minimizes VS Code and shows the chat. With a second VS Code window in front, a click brings forward the window that has the chat. Untested: other desktops than KDE Plasma, X11 sessions and a Flatpak VS Code.
-- **Release:** 1.2.3 (Windows, macOS and Linux) is the latest. 1.2.4 changes only the Marketplace listing (AI category, keywords, banner, Q&A on GitHub Issues) and the README; it needs a build and upload to take effect on the Marketplace. Build each release's `.vsix` on the Mac with `--require-macos`.
+- **Release:** 1.2.4 (Windows, macOS and Linux) is the latest, on GitHub and the Marketplace. It changed only the Marketplace listing (AI category, keywords, banner, Q&A on GitHub Issues) and the README. From 1.2.5 on, GitHub Actions builds the releases (see Releases below).
 
 ## Layout
 
@@ -33,6 +33,8 @@ The Steam Deck's setup:
 | `images/` | `icon.svg` (the owner's logo) and the PNGs rendered from it; `icon-1024.png` is the macOS helper's icon source |
 | `tools/build_vsix.py` | Packages the `.vsix` without Node.js, with the macOS helper if it's built |
 | `tools/build_macos_helper.sh` | Builds the helper into `bin/macos/NotifierForClaudeCode.app` (git-ignored); Mac only |
+| `tools/release_notes.py` | Prints a version's release notes from `CHANGELOG.md`; used by the release workflow |
+| `.github/workflows/build.yml` | Tests and builds on macOS for every push; creates the GitHub release for a `v*` tag |
 | `tools/render_icon.py` | Renders the SVG to the PNGs with headless Microsoft Edge; Windows only |
 | `tests/` | Unit tests of the pure functions, with a stub `vscode` module |
 
@@ -76,7 +78,8 @@ python3 tools/build_vsix.py
 ~/VSCode-linux-x64/bin/code --install-extension dist/notifier-for-claude-code-<version>.vsix --force
 ```
 
-- **Releases:** build the release `.vsix` on the Mac with `--require-macos`, so it carries the helper. A `.vsix` built on Windows without the helper shows VS Code's own pop-ups on macOS.
+- **Releases:** GitHub Actions (`.github/workflows/build.yml`) runs the tests and builds the `.vsix` with the macOS helper on a macOS runner for every push and pull request; the `.vsix` is kept as the run's `vsix` artifact. To release: bump `version` in `package.json`, add a dated `CHANGELOG.md` entry, commit, have the owner push `main`, then tag and push the tag (`git tag vX.Y.Z && git push origin vX.Y.Z`). The tag's run checks that the tag matches `package.json` and creates the GitHub release with the `.vsix` and the changelog entry as notes (`tools/release_notes.py`). The owner then uploads that release's `.vsix` to the Marketplace by hand, unless the repo has a `VSCE_PAT` secret, which makes the run publish it too.
+- **Building a release by hand:** on the Mac with `--require-macos`, so it carries the helper. A `.vsix` built on Windows without the helper shows VS Code's own pop-ups on macOS.
 - **Reloading:** a window runs a newly installed version only after Developer: Reload Window. The hub window keeps running the old code until it's reloaded, so after an install, ask the owner to reload every open window.
 - **Settings Sync:** the owner syncs VS Code between machines, which installs the Marketplace version. After installing a `.vsix`, check `~/.vscode/extensions` for the version actually installed.
 - **Live check:** `curl -s -X POST http://127.0.0.1:47613/ping` returns the hub window's id. Posting a fake event to `/event` shows a real notification.
